@@ -1,0 +1,20 @@
+# Forja de Heróis
+
+Builder de fichas de personagem para **Tormenta20**, feito por fã. Roda no navegador, sem instalar nada.
+
+**Acesse:** abra o `index.html` no navegador ou publique esta pasta em qualquer hospedagem estática (GitHub Pages, Vercel, Netlify).
+
+## O que faz
+- Monta o personagem em 12 etapas: início, raça (com tamanho de Minúsculo a Colossal), classe, origem, divindade, atributos, perícias, distinção, poderes, magias, equipamento e ataques.
+- Confere pré-requisitos, calcula PV, PM, Defesa, perícias e resistências.
+- **Equipamento**: melhorias, materiais especiais e encantos, com o efeito nos cálculos.
+- **Ataques**: soma dados e bônus das habilidades automaticamente (Ataque Furtivo, Fúria, Golpe Divino, passos de dano, tamanho…), com dano médio, mínimo e máximo.
+- **Ficha** pronta na tela, para imprimir ou baixar em **PDF editável**.
+- Fichas ficam salvas no próprio navegador; exporte/importe pela gaveta de ajustes.
+
+`forja-de-herois.html` é a versão em arquivo único, para abrir sem internet.
+
+## Sobre o conteúdo
+Esta é a versão pública. As regras aparecem como **resumos curtos**, com a página do livro de onde vêm, para quem já tem os livros consultar o texto completo. Números, nomes e pré-requisitos seguem os livros, e os cálculos são os mesmos.
+
+Tormenta20, Heróis de Arton, Deuses de Arton e Atlas de Arton © Jambô Editora. Ferramenta de fã, gratuita e sem fins comerciais, sem vínculo com a editora. Apoie comprando os livros.

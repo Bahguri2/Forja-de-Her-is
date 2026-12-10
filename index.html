@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-tema="claro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#d71f16">
+  <title>Forja de Heróis — Builder de Ficha para Tormenta20</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="loader" aria-hidden="true">
+    <div class="ld-regua"><span>Forja de Heróis</span><span>Tormenta20</span><span>Builder de ficha</span></div>
+    <svg class="ld-bigorna" viewBox="0 0 200 140"><path d="M20 40h120c0 18 22 26 48 26v10c-30 0-40 8-48 14v12h-28l10 18H58l10-18H40V78C30 70 20 58 20 40z"/><path d="M96 4l10 6-24 30-8-5z" class="ld-martelo"/><rect x="60" y="-2" width="44" height="16" rx="2" transform="rotate(-32 96 4)" class="ld-martelo"/></svg>
+    <div class="ld-rodape"><div><small>Forjando</small><div class="pct">000%</div></div><div class="ld-txt">Aquecendo a bigorna<br>para o seu herói</div></div>
+  </div>
+  <header class="topo">
+    <button class="marca" data-aba="personagem" aria-label="Forja de Heróis — início">
+      <svg viewBox="0 0 64 64" aria-hidden="true" class="selo"><circle cx="32" cy="32" r="30" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="32" cy="32" r="24" fill="none" stroke="currentColor" stroke-width="1"/><path d="M32 12l4 14h-8zM26 26h12l-2 20h-8zM22 46h20v4H22z" fill="currentColor"/></svg>
+      <span class="logo">FORJA<i>/</i>HERÓIS<sup>®</sup></span>
+    </button>
+    <div class="meta-topo" id="resumoTopo"></div>
+    <div class="acoes-topo">
+      <button class="atalho" data-atalho data-aba="ficha">Ficha</button>
+      <button class="atalho" data-atalho data-aba="compendio">Compêndio</button>
+      <button class="atalho" data-atalho data-aba="opcoes">Opções</button>
+      <button class="icone" id="bTema" title="Tema claro / escuro"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
+      <button class="icone" id="bAjustes" title="Ajustes: livros, modo livre, arquivo" aria-label="Ajustes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="1.6" fill="none"/><circle cx="16" cy="7" r="2.2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="10" cy="17" r="2.2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+    </div>
+  </header>
+  <nav class="etapas" id="abas" aria-label="Etapas da criação"></nav>
+  <main id="conteudo"></main>
+  <div class="barra-nav no-print" id="barraNav"></div>
+  <footer class="rodape">
+    <span>Ferramenta de fã, sem fins comerciais</span>
+    <span>Tormenta20 e suplementos © Jambô Editora</span>
+    <span>Efeitos resumidos — consulte o livro e a página indicados</span>
+  </footer>
+  <div class="gaveta" id="gaveta" hidden></div>
+  <script src="js/data-base.js"></script>
+  <script src="js/data-livros.js"></script>
+  <script src="js/data-extra.js"></script>
+  <script src="js/data-cap4.js"></script>
+  <script src="js/data-t20.js"></script>
+  <script src="js/pdf-ficha.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
