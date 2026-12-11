@@ -18,3 +18,4 @@ Builder de fichas de personagem para **Tormenta20**, feito por fã. Roda no nave
 Esta é a versão pública. As regras aparecem como **resumos curtos**, com a página do livro de onde vêm, para quem já tem os livros consultar o texto completo. Números, nomes e pré-requisitos seguem os livros, e os cálculos são os mesmos.
 
 Tormenta20, Heróis de Arton, Deuses de Arton e Atlas de Arton © Jambô Editora. Ferramenta de fã, gratuita e sem fins comerciais, sem vínculo com a editora. Apoie comprando os livros.
+ 
