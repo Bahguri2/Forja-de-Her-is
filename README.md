@@ -9,7 +9,8 @@ Builder de fichas de personagem para **Tormenta20**, feito por fã. Roda no nave
 - Confere pré-requisitos, calcula PV, PM, Defesa, perícias e resistências.
 - **Equipamento**: melhorias, materiais especiais e encantos, com o efeito nos cálculos.
 - **Ataques**: soma dados e bônus das habilidades automaticamente (Ataque Furtivo, Fúria, Golpe Divino, passos de dano, tamanho…), com dano médio, mínimo e máximo.
-- **Ficha** pronta na tela, para imprimir ou baixar em **PDF editável**.
+- **Ficha** pronta na tela, para imprimir ou baixar em **PDF editável com cálculos automáticos**: mudou o nível, um atributo ou o treino de uma perícia, e os totais, PV, PM, Defesa e ataques se refazem (Acrobat Reader, Foxit ou Firefox).
+- **Origem** com lista, filtro por livro e painel de itens, perícias e benefícios; **ícones** próprios em etapas, classes, raças, perícias e atributos.
 - **Multiclasse**, distinções e encantos avançados.
 - Fichas ficam salvas no próprio navegador. **Importar ficha** aceita o .json e o PDF do próprio site (volta completa) e **PDFs editáveis de outras fichas de Tormenta20**: o site lê os campos, sugere onde cada um entra e você confere antes de importar.
 

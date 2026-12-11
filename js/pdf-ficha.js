@@ -38,6 +38,14 @@
   }
   const f2 = n => (Math.round(n * 100) / 100).toString();
 
+
+  // JavaScript dos campos calculados (Acrobat Reader, Foxit, Firefox/pdf.js…): recalcula ao mudar nível, atributos, treino e "outros"
+  const JS_BASE = "function fN(d,n){var f=d.getField(n);if(!f)return 0;var v=String(f.valueAsString).replace(/[\\u2013\\u2212]/g,'-').replace(/[^0-9\\-]/g,'');var x=parseInt(v,10);return isNaN(x)?0:x}"
+    + "function fS(x){return x>=0?'+'+x:'\\u2013'+(-x)}"
+    + "function fTr(n){return n>=15?6:(n>=7?4:2)}"
+    + "function fPer(d,p,a,so){var n=fN(d,'nivel'),t=d.getField('treinada_'+p),tr=!!t&&t.value!='Off'&&t.value!='';if(so&&!tr)return '\\u2014';return fS(Math.floor(n/2)+fN(d,'attr_'+a)+(tr?fTr(n):0)+fN(d,'outros_'+p))}\n";
+  const jsStr = s => JSON.stringify(String(s));
+
   // ---- montagem
   function criar() {
     const objs = []; // strings (ou funções) por número de objeto
@@ -46,7 +54,7 @@
     const fHelv = def(novo(), '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
     const fBold = def(novo(), '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
     const fZa = def(novo(), '<< /Type /Font /Subtype /Type1 /BaseFont /ZapfDingbats >>');
-    const pages = [], fields = [];
+    const pages = [], fields = [], calcs = [];
     let pg = null;
     const stream = (dict, body) => { const b = enc(body); return `<< ${dict} /Length ${b.length} >>\nstream\n${b}\nendstream`; };
     function pagina() { pg = { c: [], annots: [] }; pages.push(pg); return pg; }
@@ -75,8 +83,9 @@
         }
         ap += 'ET Q EMC';
         const apN = def(novo(), stream(`/Type /XObject /Subtype /Form /BBox [0 0 ${f2(w)} ${f2(h)}] /Resources << /Font << /Helv ${fHelv} 0 R >> >>`, ap));
-        const n = def(novo(), `<< /Type /Annot /Subtype /Widget /FT /Tx /T ${u16(nome)} /V ${u16(v)} /DV ${u16('')} /Ff ${multi ? 4096 : 0} /Q ${q} /DA (/Helv ${size} Tf 0 g) /Rect [${f2(x)} ${f2(Y(y, h))} ${f2(x + w)} ${f2(H - y)}] /F 4 /MK << >> /AP << /N ${apN} 0 R >> /P __PAGE__ >>`);
-        pg.annots.push(n); fields.push(n);
+        const aa = o.calc ? ` /AA << /C << /S /JavaScript /JS ${u16(JS_BASE + o.calc)} >> >>` : '';
+        const n = def(novo(), `<< /Type /Annot /Subtype /Widget /FT /Tx /T ${u16(nome)} /V ${u16(v)} /DV ${u16('')} /Ff ${multi ? 4096 : 0} /Q ${q} /DA (/Helv ${size} Tf 0 g) /Rect [${f2(x)} ${f2(Y(y, h))} ${f2(x + w)} ${f2(H - y)}] /F 4 /MK << >> /AP << /N ${apN} 0 R >>${aa} /P __PAGE__ >>`);
+        pg.annots.push(n); fields.push(n); if (o.calc) calcs.push([o.ordem || 0, calcs.length, n]);
       },
       caixa(nome, x, y, s, marcado) {
         const on = def(novo(), stream(`/Type /XObject /Subtype /Form /BBox [0 0 ${s} ${s}] /Resources << /Font << /ZaDb ${fZa} 0 R >> >>`, `q ${RUBRO} rg BT /ZaDb ${f2(s * .8)} Tf ${f2(s * .14)} ${f2(s * .2)} Td (4) Tj ET Q`));
@@ -94,7 +103,7 @@
           def(pn, `<< /Type /Page /Parent ${pagesN} 0 R /MediaBox [0 0 ${f2(W)} ${f2(H)}] /Contents ${cont} 0 R /Resources << /Font << /F1 ${fHelv} 0 R /F2 ${fBold} 0 R >> >> /Annots [${p.annots.map(a => a + ' 0 R').join(' ')}] >>`);
         });
         def(pagesN, `<< /Type /Pages /Kids [${pageNums.map(n => n + ' 0 R').join(' ')}] /Count ${pageNums.length} >>`);
-        const acro = def(novo(), `<< /Fields [${fields.map(n => n + ' 0 R').join(' ')}] /NeedAppearances true /DA (/Helv 0 Tf 0 g) /DR << /Font << /Helv ${fHelv} 0 R /ZaDb ${fZa} 0 R >> >> >>`);
+        const acro = def(novo(), `<< /Fields [${fields.map(n => n + ' 0 R').join(' ')}] ${calcs.length ? '/CO [' + calcs.sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(c => c[2] + ' 0 R').join(' ') + '] ' : ''}/NeedAppearances true /DA (/Helv 0 Tf 0 g) /DR << /Font << /Helv ${fHelv} 0 R /ZaDb ${fZa} 0 R >> >> >>`);
         const info = def(novo(), `<< /Title ${u16(titulo)} /Creator ${u16('Forja de Heróis')} /Producer ${u16('Forja de Heróis')}${estado ? ' /ForjaEstado <' + Array.from(new TextEncoder().encode(estado), b => b.toString(16).padStart(2, '0')).join('') + '>' : ''} >>`);
         const cat = def(novo(), `<< /Type /Catalog /Pages ${pagesN} 0 R /AcroForm ${acro} 0 R >>`);
         let out = '%PDF-1.6\n%\xE2\xE3\xCF\xD3\n'; const offs = [];
@@ -116,12 +125,21 @@
     const rot = (x, y, s, o = {}) => P.texto(x, y, String(s).toUpperCase(), { size: o.size || 5.6, color: o.color || CINZA, bold: true, spacing: .5, align: o.align });
     const titSec = (x, y, w, s) => { P.texto(x, y, s, { size: 9, bold: true, color: RUBRO }); P.linha(x + P.larg(s, 9, true) + 6, y - 3, x + w, y - 3, { stroke: RUBRO, lw: .5 }); };
     const campo = (nome, x, y, w, h, v, label, o = {}) => { if (label) rot(x, y + h + 6.5, label); P.linha(x, y + h, x + w, y + h, { lw: .5, stroke: LINHA }); P.campo(nome, x, y, w, h, v, o); };
-    const quadro = (nome, x, y, w, h, v, label, o = {}) => { P.rect(x, y, w, h, { lw: o.lw || .9 }); rot(x + w / 2, y + h - 4, label, { align: 'center' }); P.campo(nome, x + 3, y + 3, w - 6, h - 14, v, { align: 'center', size: o.size || 14 }); };
+    const quadro = (nome, x, y, w, h, v, label, o = {}) => { P.rect(x, y, w, h, { lw: o.lw || .9 }); rot(x + w / 2, y + h - 4, label, { align: 'center' }); P.campo(nome, x + 3, y + 3, w - 6, h - 14, v, { align: 'center', size: o.size || 14, calc: o.calc, ordem: o.ordem }); };
     const cab = (p) => {
       P.rect(M, M, W - 2 * M, 30, { fill: RUBRO, noStroke: true });
       P.texto(M + 10, M + 13, 'TORMENTA20', { size: 7, bold: true, color: '1 1 1', spacing: 1.2 });
       P.texto(M + 10, M + 25, 'Ficha de Personagem', { size: 13, bold: true, color: '1 1 1' });
       P.texto(W - M - 10, M + 19, `Forja de Heróis · página ${p} de 2`, { size: 7, color: '1 1 1', align: 'right' });
+    };
+    const C0 = d.calc || null;
+    const calcCombate = k => {
+      if (!C0) return '';
+      if (k === 'pv_max' && C0.pv) return `var n=fN(this,'nivel');event.value=Math.max(1,${C0.pv.k}+fN(this,'attr_CON')*n+${C0.pv.pvl}*(n-1));`;
+      if (k === 'pm_max' && C0.pm) return `event.value=Math.max(0,${C0.pm.k}+${C0.pm.lvl}*fN(this,'nivel'));`;
+      if (k === 'defesa' && C0.def) return `var D=fN(this,'attr_DES');event.value=${C0.def.k}+(${C0.def.pesada ? 1 : 0}?Math.min(Math.max(D,0),${C0.def.desMax}):D);`;
+      if (k === 'iniciativa') return `event.value=this.getField('pericia_Iniciativa').valueAsString;`;
+      return '';
     };
     // ================= página 1
     P.pagina(); cab(1);
@@ -142,7 +160,7 @@
     titSec(M, y, L, 'Combate'); y += 8;
     const cw = (L - 6 * 6) / 7;
     [['pv_max', 'PV máximos', d.pv], ['pv_atual', 'PV atuais', ''], ['pm_max', 'PM máximos', d.pm], ['pm_atual', 'PM atuais', ''], ['defesa', 'Defesa', d.defesa], ['deslocamento', 'Deslocamento', d.desl], ['iniciativa', 'Iniciativa', d.iniciativa]]
-      .forEach(([k, l, v], i) => quadro(k, M + i * (cw + 6), y, cw, 34, v, l, { size: 13 }));
+      .forEach(([k, l, v], i) => quadro(k, M + i * (cw + 6), y, cw, 34, v, l, { size: 13, calc: calcCombate(k), ordem: 2 }));
     y += 42;
     campo('defesa_detalhe', M, y, L * .47, 11, d.defesaDet, 'Defesa (composição)', { size: 7 });
     campo('tamanho', M + L * .49, y, L * .2, 11, d.tamanho, 'Tamanho', { size: 7.5, align: 'center' });
@@ -153,16 +171,19 @@
     const colE = M, wE = L * .45, colD = M + L * .48, wD = L * .52;
     let ye = y, yd = y;
     titSec(colE, ye, wE, 'Perícias'); ye += 8;
-    rot(colE + 13, ye + 5, 'Treinada · perícia'); rot(colE + wE - 48, ye + 5, 'Atrib.'); rot(colE + wE - 17, ye + 5, 'Total', { align: 'center' }); ye += 8;
+    rot(colE + 13, ye + 5, 'Treinada · perícia'); rot(colE + wE - 66, ye + 5, 'Outros', { align: 'center' }); rot(colE + wE - 41, ye + 5, 'Atr.', { align: 'center' }); rot(colE + wE - 17, ye + 5, 'Total', { align: 'center' }); ye += 8;
+    const C = d.calc || null;
     d.pericias.forEach((p, i) => {
       if (i % 2 === 0) P.rect(colE, ye - 1, wE, 12.4, { fill: '0.96 0.95 0.93', noStroke: true });
       P.caixa('treinada_' + p.n, colE + 2, ye + 1.5, 8, p.tr);
       P.texto(colE + 14, ye + 8.5, p.n + (p.so ? ' *' : '') + (p.pen ? ' +' : ''), { size: 7.6 });
-      P.texto(colE + wE - 44, ye + 8.5, p.a, { size: 6.6, color: CINZA, align: 'center' });
-      P.campo('pericia_' + p.n, colE + wE - 32, ye, 30, 11, p.total, { align: 'center', size: 8 });
+      P.texto(colE + wE - 41, ye + 8.5, p.a, { size: 6.6, color: CINZA, align: 'center' });
+      if (C) P.campo('outros_' + p.n, colE + wE - 76, ye + 1, 20, 9.5, p.outros ? (p.outros > 0 ? '+' : '') + p.outros : '', { align: 'center', size: 6.6 });
+      P.campo('pericia_' + p.n, colE + wE - 32, ye, 30, 11, p.total, { align: 'center', size: 8, calc: C ? `event.value=fPer(this,${jsStr(p.n)},${jsStr(p.ak)},${p.so ? 1 : 0});` : '', ordem: 1 });
       ye += 12.4;
     });
     P.texto(colE, ye + 7, '* somente treinada    + sofre penalidade de armadura', { size: 5.8, color: CINZA });
+    if (C) P.texto(colE, ye + 14, 'Totais, PV, PM, Defesa e ataques recalculam sozinhos (leitor com JavaScript).', { size: 5.8, color: CINZA });
     // ataques
     titSec(colD, yd, wD, 'Ataques'); yd += 8;
     const cols = [['Arma / golpe', .34], ['Ataque', .12], ['Dano', .24], ['Crítico', .12], ['Tipo / alcance', .18]];
@@ -171,7 +192,8 @@
       const a = d.ataques[i] || {}; xx = colD;
       [['nome', a.n], ['ataque', a.atk], ['dano', a.dano], ['critico', a.crit], ['tipo', a.tipo]].forEach(([k, v], j) => {
         const w = wD * cols[j][1]; P.linha(xx + 1, yd + 13, xx + w - 2, yd + 13, { lw: .5, stroke: LINHA });
-        P.campo(`ataque${i + 1}_${k}`, xx + 1, yd + 1, w - 3, 12, v, { size: j === 0 || j === 2 ? 7.5 : 8, align: j === 1 || j === 3 ? 'center' : 'left' }); xx += w;
+        const ca = k === 'ataque' && C0 && a.per ? `event.value=fS(fN(this,${jsStr('pericia_' + a.per)})+${a.k || 0});` : '';
+        P.campo(`ataque${i + 1}_${k}`, xx + 1, yd + 1, w - 3, 12, v, { size: j === 0 || j === 2 ? 7.5 : 8, align: j === 1 || j === 3 ? 'center' : 'left', calc: ca, ordem: 3 }); xx += w;
       });
       yd += 15;
     }
@@ -195,7 +217,7 @@
     titSec(M, y, L, 'Magias'); y += 6;
     const mw = (L - 4 * 6) / 5;
     [['magia_cd', 'CD das magias', d.cd], ['magia_atributo', 'Atributo-chave', d.attrChave], ['magia_circulo', 'Círculo máximo', d.circulo], ['magia_tipo', 'Tipo', d.tipoMagia], ['magia_conhecidas', 'Magias conhecidas', d.nMagias]]
-      .forEach(([k, l, v], i) => quadro(k, M + i * (mw + 6), y, mw, 30, v, l, { size: 11 }));
+      .forEach(([k, l, v], i) => quadro(k, M + i * (mw + 6), y, mw, 30, v, l, { size: 11, calc: k === 'magia_cd' && C0 && C0.cd ? `event.value=10+Math.floor(fN(this,'nivel')/2)+fN(this,${jsStr('attr_' + C0.cd.attr)})+${C0.cd.k};` : '', ordem: 4 }));
     y += 36;
     P.campo('magias', M, y, L, 130, d.magias, { multi: true, size: 7.4 }); P.rect(M, y, L, 130, { lw: .5, stroke: LINHA });
     y += 142;
