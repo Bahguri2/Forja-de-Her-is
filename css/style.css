@@ -670,6 +670,106 @@ ul.apr b { color: var(--rubro); margin-right: .25rem; }
 .dist-det { position: sticky; top: calc(var(--topo-h) + 4rem); max-height: calc(100vh - var(--topo-h) - 5rem); overflow-y: auto; }
 .dist-acao { margin: .2rem 0 .7rem; }
 
+
+/* importação de ficha */
+.caixa-modal.imp { max-width: min(860px, 96vw); }
+.imp-tipos { margin: .4rem 0 1rem; display: grid; gap: .35rem; }
+.imp-arq { display: inline-flex; cursor: pointer; }
+.imp-tabela { max-height: 55vh; overflow: auto; border: 1px solid var(--linha-suave); margin: .6rem 0; }
+.imp-tabela table { width: 100%; font-size: .82rem; border-collapse: collapse; }
+.imp-tabela th { position: sticky; top: 0; background: var(--papel); text-align: left; }
+.imp-tabela td, .imp-tabela th { padding: .35rem .5rem; border-bottom: 1px solid var(--linha-suave); vertical-align: top; }
+.imp-tabela td:nth-child(2) { color: var(--tinta-2); max-width: 22rem; overflow-wrap: anywhere; }
+.imp-tabela select { width: 100%; min-width: 11rem; font-size: .8rem; padding: .2rem; }
+.imp-tabela code { font-size: .74rem; overflow-wrap: anywhere; }
+.imp-tabela tr.ign td { opacity: .55; }
+.imp-acoes { justify-content: flex-end; gap: .5rem; }
+.imp-rel { list-style: none; padding: 0; display: grid; gap: .3rem; }
+.imp-rel .ok { color: var(--ok); }
+.imp-rel .av { color: var(--aviso); }
+
+
+/* página inicial */
+.ini-hero { display: grid; grid-template-columns: 1.5fr 1fr; gap: 1.6rem; align-items: stretch; margin: .4rem 0 1.4rem; }
+.ini-kicker { font-size: .7rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--rubro); margin: 0 0 .5rem; }
+.ini-titulo { font-family: var(--display); font-weight: 900; font-stretch: 120%; text-transform: uppercase; font-size: clamp(2rem, 4.4vw, 3.4rem); line-height: .95; letter-spacing: -.02em; margin: 0; color: var(--tinta); }
+.ini-titulo span { display: block; color: var(--rubro); }
+.ini-lead { font-size: 1.02rem; line-height: 1.5; color: var(--tinta-2); max-width: 38rem; margin: .9rem 0 1.1rem; }
+.ini-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+.ini-cartao { position: relative; background: var(--tinta); color: var(--bg); padding: 1.2rem 1.3rem; display: flex; flex-direction: column; gap: .5rem; box-shadow: 8px 8px 0 var(--rubro); }
+.ini-cartao.vazio { background: var(--papel-2); color: var(--tinta); border: 1px dashed var(--linha-suave); box-shadow: none; }
+.ini-c-topo { display: flex; justify-content: space-between; font-size: .66rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; opacity: .75; }
+.ini-c-nome { font-family: var(--display); font-weight: 900; font-stretch: 115%; text-transform: uppercase; font-size: 1.7rem; line-height: 1; overflow-wrap: anywhere; }
+.ini-c-sub { font-size: .86rem; opacity: .8; }
+.ini-c-num { display: grid; grid-template-columns: repeat(3, 1fr); gap: .4rem; margin-top: .3rem; }
+.ini-c-num span { border: 1px solid color-mix(in srgb, currentColor 30%, transparent); padding: .35rem .5rem; display: flex; flex-direction: column; }
+.ini-c-num small { font-size: .6rem; letter-spacing: .12em; text-transform: uppercase; opacity: .7; }
+.ini-c-num b { font-family: var(--display); font-size: 1.35rem; font-weight: 900; }
+.ini-c-prog { margin-top: auto; display: flex; flex-direction: column; gap: .3rem; }
+.ini-c-prog small { font-size: .72rem; opacity: .75; }
+.ini-barra { height: 6px; background: color-mix(in srgb, currentColor 18%, transparent); }
+.ini-barra i { display: block; height: 100%; background: var(--rubro); }
+.ini-rot { display: block; margin-top: 1rem; }
+.ini-pat { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; margin: .4rem 0 .5rem; }
+.ini-pat button { text-align: left; display: flex; flex-direction: column; gap: .1rem; padding: .6rem .75rem; background: var(--papel-2); border: 1px solid var(--linha-suave); color: var(--tinta); font: inherit; cursor: pointer; }
+.ini-pat button b { font-family: var(--display); font-stretch: 115%; text-transform: uppercase; font-size: .95rem; }
+.ini-pat button small { font-size: .7rem; color: var(--cinza); }
+.ini-pat button span { font-size: .78rem; color: var(--tinta-2); }
+.ini-pat button:hover { border-color: var(--rubro); }
+.ini-pat button.sel { background: var(--tinta); color: var(--bg); border-color: var(--tinta); }
+.ini-pat button.sel small, .ini-pat button.sel span { color: color-mix(in srgb, var(--bg) 75%, transparent); }
+.ini-niveis { display: grid; grid-template-columns: repeat(20, 1fr); gap: 3px; margin-bottom: .4rem; }
+.ini-niveis button { padding: .35rem 0; font: inherit; font-size: .78rem; font-weight: 700; background: var(--papel-2); border: 1px solid var(--linha-suave); color: var(--tinta); cursor: pointer; }
+.ini-niveis button:hover { border-color: var(--rubro); }
+.ini-niveis button.sel { background: var(--rubro); border-color: var(--rubro); color: var(--sobre-rubro); }
+.ini-trilha { list-style: none; padding: 0; margin: .3rem 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: .5rem; }
+.ini-trilha button { width: 100%; height: 100%; text-align: left; display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto 1fr auto; column-gap: .55rem; row-gap: .15rem; padding: .65rem .75rem; background: var(--papel-2); border: 1px solid var(--linha-suave); border-top: 3px solid var(--linha-suave); color: var(--tinta); font: inherit; cursor: pointer; }
+.ini-trilha button:hover { border-color: var(--rubro); }
+.ini-trilha .n { grid-row: 1 / 4; font-family: var(--display); font-weight: 900; font-size: 1.3rem; color: var(--rubro); line-height: 1; }
+.ini-trilha .t { font-weight: 800; text-transform: uppercase; letter-spacing: .04em; font-size: .84rem; }
+.ini-trilha .d { font-size: .75rem; color: var(--cinza); line-height: 1.35; }
+.ini-trilha .s { font-size: .66rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--cinza); }
+.ini-trilha .st-ok { border-top-color: var(--ok); }
+.ini-trilha .st-ok .s { color: var(--ok); }
+.ini-trilha .st-pend { border-top-color: var(--aviso); }
+.ini-trilha .st-pend .s { color: var(--aviso); }
+.ini-trilha .st-na { opacity: .5; }
+.ini-dicas { display: grid; grid-template-columns: repeat(3, 1fr); gap: .8rem; margin: 1rem 0; }
+.ini-dicas > div { display: flex; flex-direction: column; gap: .25rem; padding: .7rem .85rem; border-left: 3px solid var(--rubro); background: var(--papel-2); font-size: .84rem; }
+.ini-dicas b { font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; }
+.ini-dicas span { color: var(--tinta-2); }
+
+
+/* raça escolhida */
+.rc-topo { display: grid; grid-template-columns: 1.3fr 1fr; gap: 1.4rem; align-items: start; margin-bottom: .6rem; }
+.rc-nome { font-family: var(--display); font-weight: 900; font-stretch: 120%; text-transform: uppercase; font-size: clamp(1.8rem, 3.6vw, 2.6rem); line-height: 1; display: flex; align-items: baseline; gap: .6rem; flex-wrap: wrap; }
+.rc-lead { font-size: 1rem; line-height: 1.5; color: var(--tinta-2); margin: .6rem 0; }
+.rc-combina { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; margin: .4rem 0 0; }
+.rc-combina small { font-size: .66rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--cinza); margin-right: .2rem; }
+.rc-ficha { background: var(--papel-2); border: 1px solid var(--linha-suave); padding: .8rem; display: flex; flex-direction: column; gap: .6rem; }
+.rc-attrs { display: grid; grid-template-columns: repeat(6, 1fr); gap: .3rem; }
+.rc-attrs span { display: flex; flex-direction: column; align-items: center; padding: .35rem 0; border: 1px solid var(--linha-suave); background: var(--papel); }
+.rc-attrs small { font-size: .62rem; font-weight: 800; letter-spacing: .1em; color: var(--cinza); }
+.rc-attrs b { font-family: var(--display); font-weight: 900; font-size: 1.25rem; color: var(--cinza); }
+.rc-attrs .mais { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 10%, var(--papel)); }
+.rc-attrs .mais b { color: var(--ok); }
+.rc-attrs .menos { border-color: var(--rubro); background: var(--rubro-suave); }
+.rc-attrs .menos b { color: var(--rubro); }
+.rc-livre { margin: 0; font-size: .86rem; font-weight: 700; }
+.rc-livre a { color: var(--rubro); font-weight: 400; margin-left: .3rem; }
+.rc-dados { display: flex; flex-wrap: wrap; gap: .3rem; }
+.rc-dados span { display: flex; flex-direction: column; padding: .3rem .6rem; border: 1px solid var(--linha-suave); background: var(--papel); }
+.rc-dados small { font-size: .6rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--cinza); }
+.rc-dados b { font-size: .95rem; }
+.rc-h small { font-family: inherit; font-size: .7rem; color: var(--cinza); letter-spacing: .08em; margin-left: .4rem; }
+.rc-habs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
+.rc-hab { display: grid; grid-template-columns: auto 1fr; gap: .7rem; padding: .75rem .9rem; background: var(--papel-2); border: 1px solid var(--linha-suave); border-left: 3px solid var(--rubro); }
+.rc-hab .rc-n { width: 1.6rem; height: 1.6rem; border-radius: 50%; display: grid; place-items: center; background: var(--rubro); color: var(--sobre-rubro); font-weight: 800; font-size: .8rem; }
+.rc-hab .hab-n { font-weight: 800; margin-bottom: .2rem; }
+.rc-hab .hab-d { font-size: .88rem; line-height: 1.45; color: var(--tinta-2); }
+.rc-hab .hab-d p { margin: 0 0 .3rem; }
+.rc-hab .rn { color: var(--tinta); background: var(--rubro-suave); padding: 0 .2rem; font-weight: 800; }
+
 /* ---------------------------------------------------------------- responsivo */
 @media (max-width: 1100px) {
   .meta-topo dl.esconde-cel { display: none; }
@@ -694,6 +794,14 @@ ul.apr b { color: var(--rubro); margin-right: .25rem; }
   .cp-cats { position: static; flex-direction: row; overflow-x: auto; max-height: none; border-top: 0; gap: .3rem; scrollbar-width: none; }
   .cp-cats button { white-space: nowrap; border: 1px solid var(--linha-suave); padding: .35rem .6rem; border-radius: 999px; }
   .cp-cats button.sel { border-color: var(--rubro); }
+  .ini-hero { grid-template-columns: 1fr; gap: 1rem; }
+  .rc-topo { grid-template-columns: 1fr; gap: .8rem; }
+  .rc-habs { grid-template-columns: 1fr; }
+  .rc-attrs { grid-template-columns: repeat(3, 1fr); }
+  .ini-pat { grid-template-columns: repeat(2, 1fr); }
+  .ini-niveis { grid-template-columns: repeat(10, 1fr); }
+  .ini-dicas { grid-template-columns: 1fr; }
+  .ini-trilha { grid-template-columns: 1fr 1fr; }
   .dist-passos { grid-template-columns: 1fr; }
   .dist-layout { grid-template-columns: 1fr; }
   .dist-det { position: static; max-height: none; }

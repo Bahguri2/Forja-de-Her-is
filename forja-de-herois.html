@@ -678,6 +678,106 @@ ul.apr b { color: var(--rubro); margin-right: .25rem; }
 .dist-det { position: sticky; top: calc(var(--topo-h) + 4rem); max-height: calc(100vh - var(--topo-h) - 5rem); overflow-y: auto; }
 .dist-acao { margin: .2rem 0 .7rem; }
 
+
+/* importação de ficha */
+.caixa-modal.imp { max-width: min(860px, 96vw); }
+.imp-tipos { margin: .4rem 0 1rem; display: grid; gap: .35rem; }
+.imp-arq { display: inline-flex; cursor: pointer; }
+.imp-tabela { max-height: 55vh; overflow: auto; border: 1px solid var(--linha-suave); margin: .6rem 0; }
+.imp-tabela table { width: 100%; font-size: .82rem; border-collapse: collapse; }
+.imp-tabela th { position: sticky; top: 0; background: var(--papel); text-align: left; }
+.imp-tabela td, .imp-tabela th { padding: .35rem .5rem; border-bottom: 1px solid var(--linha-suave); vertical-align: top; }
+.imp-tabela td:nth-child(2) { color: var(--tinta-2); max-width: 22rem; overflow-wrap: anywhere; }
+.imp-tabela select { width: 100%; min-width: 11rem; font-size: .8rem; padding: .2rem; }
+.imp-tabela code { font-size: .74rem; overflow-wrap: anywhere; }
+.imp-tabela tr.ign td { opacity: .55; }
+.imp-acoes { justify-content: flex-end; gap: .5rem; }
+.imp-rel { list-style: none; padding: 0; display: grid; gap: .3rem; }
+.imp-rel .ok { color: var(--ok); }
+.imp-rel .av { color: var(--aviso); }
+
+
+/* página inicial */
+.ini-hero { display: grid; grid-template-columns: 1.5fr 1fr; gap: 1.6rem; align-items: stretch; margin: .4rem 0 1.4rem; }
+.ini-kicker { font-size: .7rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--rubro); margin: 0 0 .5rem; }
+.ini-titulo { font-family: var(--display); font-weight: 900; font-stretch: 120%; text-transform: uppercase; font-size: clamp(2rem, 4.4vw, 3.4rem); line-height: .95; letter-spacing: -.02em; margin: 0; color: var(--tinta); }
+.ini-titulo span { display: block; color: var(--rubro); }
+.ini-lead { font-size: 1.02rem; line-height: 1.5; color: var(--tinta-2); max-width: 38rem; margin: .9rem 0 1.1rem; }
+.ini-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+.ini-cartao { position: relative; background: var(--tinta); color: var(--bg); padding: 1.2rem 1.3rem; display: flex; flex-direction: column; gap: .5rem; box-shadow: 8px 8px 0 var(--rubro); }
+.ini-cartao.vazio { background: var(--papel-2); color: var(--tinta); border: 1px dashed var(--linha-suave); box-shadow: none; }
+.ini-c-topo { display: flex; justify-content: space-between; font-size: .66rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; opacity: .75; }
+.ini-c-nome { font-family: var(--display); font-weight: 900; font-stretch: 115%; text-transform: uppercase; font-size: 1.7rem; line-height: 1; overflow-wrap: anywhere; }
+.ini-c-sub { font-size: .86rem; opacity: .8; }
+.ini-c-num { display: grid; grid-template-columns: repeat(3, 1fr); gap: .4rem; margin-top: .3rem; }
+.ini-c-num span { border: 1px solid color-mix(in srgb, currentColor 30%, transparent); padding: .35rem .5rem; display: flex; flex-direction: column; }
+.ini-c-num small { font-size: .6rem; letter-spacing: .12em; text-transform: uppercase; opacity: .7; }
+.ini-c-num b { font-family: var(--display); font-size: 1.35rem; font-weight: 900; }
+.ini-c-prog { margin-top: auto; display: flex; flex-direction: column; gap: .3rem; }
+.ini-c-prog small { font-size: .72rem; opacity: .75; }
+.ini-barra { height: 6px; background: color-mix(in srgb, currentColor 18%, transparent); }
+.ini-barra i { display: block; height: 100%; background: var(--rubro); }
+.ini-rot { display: block; margin-top: 1rem; }
+.ini-pat { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; margin: .4rem 0 .5rem; }
+.ini-pat button { text-align: left; display: flex; flex-direction: column; gap: .1rem; padding: .6rem .75rem; background: var(--papel-2); border: 1px solid var(--linha-suave); color: var(--tinta); font: inherit; cursor: pointer; }
+.ini-pat button b { font-family: var(--display); font-stretch: 115%; text-transform: uppercase; font-size: .95rem; }
+.ini-pat button small { font-size: .7rem; color: var(--cinza); }
+.ini-pat button span { font-size: .78rem; color: var(--tinta-2); }
+.ini-pat button:hover { border-color: var(--rubro); }
+.ini-pat button.sel { background: var(--tinta); color: var(--bg); border-color: var(--tinta); }
+.ini-pat button.sel small, .ini-pat button.sel span { color: color-mix(in srgb, var(--bg) 75%, transparent); }
+.ini-niveis { display: grid; grid-template-columns: repeat(20, 1fr); gap: 3px; margin-bottom: .4rem; }
+.ini-niveis button { padding: .35rem 0; font: inherit; font-size: .78rem; font-weight: 700; background: var(--papel-2); border: 1px solid var(--linha-suave); color: var(--tinta); cursor: pointer; }
+.ini-niveis button:hover { border-color: var(--rubro); }
+.ini-niveis button.sel { background: var(--rubro); border-color: var(--rubro); color: var(--sobre-rubro); }
+.ini-trilha { list-style: none; padding: 0; margin: .3rem 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: .5rem; }
+.ini-trilha button { width: 100%; height: 100%; text-align: left; display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto 1fr auto; column-gap: .55rem; row-gap: .15rem; padding: .65rem .75rem; background: var(--papel-2); border: 1px solid var(--linha-suave); border-top: 3px solid var(--linha-suave); color: var(--tinta); font: inherit; cursor: pointer; }
+.ini-trilha button:hover { border-color: var(--rubro); }
+.ini-trilha .n { grid-row: 1 / 4; font-family: var(--display); font-weight: 900; font-size: 1.3rem; color: var(--rubro); line-height: 1; }
+.ini-trilha .t { font-weight: 800; text-transform: uppercase; letter-spacing: .04em; font-size: .84rem; }
+.ini-trilha .d { font-size: .75rem; color: var(--cinza); line-height: 1.35; }
+.ini-trilha .s { font-size: .66rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--cinza); }
+.ini-trilha .st-ok { border-top-color: var(--ok); }
+.ini-trilha .st-ok .s { color: var(--ok); }
+.ini-trilha .st-pend { border-top-color: var(--aviso); }
+.ini-trilha .st-pend .s { color: var(--aviso); }
+.ini-trilha .st-na { opacity: .5; }
+.ini-dicas { display: grid; grid-template-columns: repeat(3, 1fr); gap: .8rem; margin: 1rem 0; }
+.ini-dicas > div { display: flex; flex-direction: column; gap: .25rem; padding: .7rem .85rem; border-left: 3px solid var(--rubro); background: var(--papel-2); font-size: .84rem; }
+.ini-dicas b { font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; }
+.ini-dicas span { color: var(--tinta-2); }
+
+
+/* raça escolhida */
+.rc-topo { display: grid; grid-template-columns: 1.3fr 1fr; gap: 1.4rem; align-items: start; margin-bottom: .6rem; }
+.rc-nome { font-family: var(--display); font-weight: 900; font-stretch: 120%; text-transform: uppercase; font-size: clamp(1.8rem, 3.6vw, 2.6rem); line-height: 1; display: flex; align-items: baseline; gap: .6rem; flex-wrap: wrap; }
+.rc-lead { font-size: 1rem; line-height: 1.5; color: var(--tinta-2); margin: .6rem 0; }
+.rc-combina { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; margin: .4rem 0 0; }
+.rc-combina small { font-size: .66rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--cinza); margin-right: .2rem; }
+.rc-ficha { background: var(--papel-2); border: 1px solid var(--linha-suave); padding: .8rem; display: flex; flex-direction: column; gap: .6rem; }
+.rc-attrs { display: grid; grid-template-columns: repeat(6, 1fr); gap: .3rem; }
+.rc-attrs span { display: flex; flex-direction: column; align-items: center; padding: .35rem 0; border: 1px solid var(--linha-suave); background: var(--papel); }
+.rc-attrs small { font-size: .62rem; font-weight: 800; letter-spacing: .1em; color: var(--cinza); }
+.rc-attrs b { font-family: var(--display); font-weight: 900; font-size: 1.25rem; color: var(--cinza); }
+.rc-attrs .mais { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 10%, var(--papel)); }
+.rc-attrs .mais b { color: var(--ok); }
+.rc-attrs .menos { border-color: var(--rubro); background: var(--rubro-suave); }
+.rc-attrs .menos b { color: var(--rubro); }
+.rc-livre { margin: 0; font-size: .86rem; font-weight: 700; }
+.rc-livre a { color: var(--rubro); font-weight: 400; margin-left: .3rem; }
+.rc-dados { display: flex; flex-wrap: wrap; gap: .3rem; }
+.rc-dados span { display: flex; flex-direction: column; padding: .3rem .6rem; border: 1px solid var(--linha-suave); background: var(--papel); }
+.rc-dados small { font-size: .6rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--cinza); }
+.rc-dados b { font-size: .95rem; }
+.rc-h small { font-family: inherit; font-size: .7rem; color: var(--cinza); letter-spacing: .08em; margin-left: .4rem; }
+.rc-habs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
+.rc-hab { display: grid; grid-template-columns: auto 1fr; gap: .7rem; padding: .75rem .9rem; background: var(--papel-2); border: 1px solid var(--linha-suave); border-left: 3px solid var(--rubro); }
+.rc-hab .rc-n { width: 1.6rem; height: 1.6rem; border-radius: 50%; display: grid; place-items: center; background: var(--rubro); color: var(--sobre-rubro); font-weight: 800; font-size: .8rem; }
+.rc-hab .hab-n { font-weight: 800; margin-bottom: .2rem; }
+.rc-hab .hab-d { font-size: .88rem; line-height: 1.45; color: var(--tinta-2); }
+.rc-hab .hab-d p { margin: 0 0 .3rem; }
+.rc-hab .rn { color: var(--tinta); background: var(--rubro-suave); padding: 0 .2rem; font-weight: 800; }
+
 /* ---------------------------------------------------------------- responsivo */
 @media (max-width: 1100px) {
   .meta-topo dl.esconde-cel { display: none; }
@@ -702,6 +802,14 @@ ul.apr b { color: var(--rubro); margin-right: .25rem; }
   .cp-cats { position: static; flex-direction: row; overflow-x: auto; max-height: none; border-top: 0; gap: .3rem; scrollbar-width: none; }
   .cp-cats button { white-space: nowrap; border: 1px solid var(--linha-suave); padding: .35rem .6rem; border-radius: 999px; }
   .cp-cats button.sel { border-color: var(--rubro); }
+  .ini-hero { grid-template-columns: 1fr; gap: 1rem; }
+  .rc-topo { grid-template-columns: 1fr; gap: .8rem; }
+  .rc-habs { grid-template-columns: 1fr; }
+  .rc-attrs { grid-template-columns: repeat(3, 1fr); }
+  .ini-pat { grid-template-columns: repeat(2, 1fr); }
+  .ini-niveis { grid-template-columns: repeat(10, 1fr); }
+  .ini-dicas { grid-template-columns: 1fr; }
+  .ini-trilha { grid-template-columns: 1fr 1fr; }
   .dist-passos { grid-template-columns: 1fr; }
   .dist-layout { grid-template-columns: 1fr; }
   .dist-det { position: static; max-height: none; }
@@ -906,7 +1014,7 @@ window.T20_CORE = {"gerais":[{"n":"Acuidade com Arma","t":"Combate","pre":"Des 1
         pg.annots.push(n); fields.push(n);
         api.rect(x, y, s, s, { lw: .6, stroke: TINTA });
       },
-      gerar(titulo) {
+      gerar(titulo, estado) {
         const pagesN = novo(), pageNums = [];
         pages.forEach(p => {
           const cont = def(novo(), stream('', p.c.join('\n')));
@@ -916,7 +1024,7 @@ window.T20_CORE = {"gerais":[{"n":"Acuidade com Arma","t":"Combate","pre":"Des 1
         });
         def(pagesN, `<< /Type /Pages /Kids [${pageNums.map(n => n + ' 0 R').join(' ')}] /Count ${pageNums.length} >>`);
         const acro = def(novo(), `<< /Fields [${fields.map(n => n + ' 0 R').join(' ')}] /NeedAppearances true /DA (/Helv 0 Tf 0 g) /DR << /Font << /Helv ${fHelv} 0 R /ZaDb ${fZa} 0 R >> >> >>`);
-        const info = def(novo(), `<< /Title ${u16(titulo)} /Creator ${u16('Forja de Heróis')} /Producer ${u16('Forja de Heróis')} >>`);
+        const info = def(novo(), `<< /Title ${u16(titulo)} /Creator ${u16('Forja de Heróis')} /Producer ${u16('Forja de Heróis')}${estado ? ' /ForjaEstado <' + Array.from(new TextEncoder().encode(estado), b => b.toString(16).padStart(2, '0')).join('') + '>' : ''} >>`);
         const cat = def(novo(), `<< /Type /Catalog /Pages ${pagesN} 0 R /AcroForm ${acro} 0 R >>`);
         let out = '%PDF-1.6\n%\xE2\xE3\xCF\xD3\n'; const offs = [];
         objs.forEach((o, i) => { offs.push(out.length); out += `${i + 1} 0 obj\n${o}\nendobj\n`; });
@@ -1029,7 +1137,7 @@ window.T20_CORE = {"gerais":[{"n":"Acuidade com Arma","t":"Combate","pre":"Des 1
     let yr = y + 46;
     rot(xr, yr - 3, 'Histórico, objetivos, aliados');
     P.campo('anotacoes', xr, yr, wr, H - M - 10 - yr, d.notas, { multi: true, size: 7.4 }); P.rect(xr, yr, wr, H - M - 10 - yr, { lw: .5, stroke: LINHA });
-    return P.gerar('Ficha — ' + (d.nome || 'personagem'));
+    return P.gerar('Ficha — ' + (d.nome || 'personagem'), d.estado);
   }
 
   function baixar(dados, arquivo) {
@@ -1039,7 +1147,123 @@ window.T20_CORE = {"gerais":[{"n":"Acuidade com Arma","t":"Combate","pre":"Des 1
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
   }
-  window.FichaPDF = { montar, baixar };
+
+  // ---- leitura de PDFs com formulário (AcroForm), sem bibliotecas
+  // devolve { estado (ficha completa, se o PDF veio deste site), campos: [{ n, v, tipo }], criptografado }
+  async function inflar(bytes) {
+    for (const fmt of ['deflate', 'deflate-raw']) {
+      try {
+        const ds = new DecompressionStream(fmt), w = ds.writable.getWriter();
+        w.write(bytes).catch(() => {}); w.close().catch(() => {});
+        const out = new Uint8Array(await new Response(ds.readable).arrayBuffer());
+        if (out.length) return out;
+      } catch (e) { /* tenta o próximo formato */ }
+    }
+    return null;
+  }
+  const latin1 = b => { let s = ''; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode.apply(null, b.subarray(i, i + 8192)); return s; };
+  const bytesDe = s => { const b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i) & 255; return b; };
+  function textoPdf(b) { // bytes de string PDF → texto
+    if (b[0] === 0xFE && b[1] === 0xFF) { let s = ''; for (let i = 2; i + 1 < b.length; i += 2) s += String.fromCharCode((b[i] << 8) | b[i + 1]); return s; }
+    if (b[0] === 0xEF && b[1] === 0xBB && b[2] === 0xBF) return new TextDecoder().decode(b.subarray(3));
+    const esp = { 0x80: '•', 0x84: '—', 0x85: '–', 0x8D: '“', 0x8E: '”', 0x8F: '‘', 0x90: '’', 0x91: '‚', 0x92: '™', 0x93: 'ﬁ', 0x94: 'ﬂ', 0xA0: '€' };
+    let s = ''; for (const c of b) s += esp[c] || String.fromCharCode(c); return s;
+  }
+  // lê um valor PDF a partir da posição i do texto t: string literal, hex, nome, número, referência ou array
+  function valorEm(t, i) {
+    while (i < t.length && /\s/.test(t[i])) i++;
+    const c = t[i];
+    if (c === '(') {
+      let n = 1, j = i + 1, out = [];
+      while (j < t.length && n) {
+        const ch = t[j];
+        if (ch === '\\') {
+          const nx = t[j + 1], mp = { n: 10, r: 13, t: 9, b: 8, f: 12, '(': 40, ')': 41, '\\': 92 };
+          if (nx in mp) { out.push(mp[nx]); j += 2; continue; }
+          if (/[0-7]/.test(nx)) { const o = t.slice(j + 1, j + 4).match(/^[0-7]{1,3}/)[0]; out.push(parseInt(o, 8) & 255); j += 1 + o.length; continue; }
+          if (nx === '\r' || nx === '\n') { j += 2; if (nx === '\r' && t[j] === '\n') j++; continue; }
+          j++; continue;
+        }
+        if (ch === '(') n++; else if (ch === ')') { n--; if (!n) break; }
+        out.push(ch.charCodeAt(0) & 255); j++;
+      }
+      return { tipo: 'str', v: textoPdf(Uint8Array.from(out)), fim: j + 1 };
+    }
+    if (c === '<' && t[i + 1] !== '<') {
+      const j = t.indexOf('>', i); let h = t.slice(i + 1, j).replace(/\s/g, ''); if (h.length % 2) h += '0';
+      const b = new Uint8Array(h.length / 2); for (let k = 0; k < b.length; k++) b[k] = parseInt(h.substr(k * 2, 2), 16);
+      return { tipo: 'str', v: textoPdf(b), fim: j + 1 };
+    }
+    if (c === '/') { const m = t.slice(i + 1).match(/^[^\s\/\[\]()<>{}%]*/)[0]; return { tipo: 'nome', v: m.replace(/#([0-9a-f]{2})/gi, (_, h) => String.fromCharCode(parseInt(h, 16))), fim: i + 1 + m.length }; }
+    let m = t.slice(i, i + 40).match(/^(\d+)\s+(\d+)\s+R\b/); if (m) return { tipo: 'ref', v: +m[1], fim: i + m[0].length };
+    m = t.slice(i, i + 30).match(/^[+-]?\d*\.?\d+/); if (m) return { tipo: 'num', v: m[0], fim: i + m[0].length };
+    if (c === '[') { const vs = []; let j = i + 1; for (let g = 0; g < 200; g++) { while (/\s/.test(t[j])) j++; if (t[j] === ']' || j >= t.length) break; const x = valorEm(t, j); if (x.fim <= j) break; vs.push(x); j = x.fim; } return { tipo: 'arr', v: vs, fim: j + 1 }; }
+    return { tipo: '?', v: '', fim: i + 1 };
+  }
+  // chave no nível de topo de um dicionário (ignora dicionários aninhados)
+  function chave(dict, k) {
+    let prof = 0;
+    for (let i = 0; i < dict.length; i++) {
+      const c = dict[i];
+      if (c === '(') { i = valorEm(dict, i).fim - 1; continue; }
+      if (c === '<' && dict[i + 1] === '<') { prof++; i++; continue; }
+      if (c === '>' && dict[i + 1] === '>') { prof--; i++; continue; }
+      if (prof === 1 && c === '/' && dict.startsWith('/' + k, i) && /[\s\/\[(<]/.test(dict[i + 1 + k.length] || ' ')) return valorEm(dict, i + 1 + k.length);
+    }
+    return null;
+  }
+  async function ler(buf) {
+    const bytes = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
+    const t = latin1(bytes);
+    if (!t.startsWith('%PDF')) throw new Error('não é um PDF');
+    const objs = {};
+    const re = /(\d+)\s+(\d+)\s+obj\b/g; let m;
+    const posicoes = []; while ((m = re.exec(t))) posicoes.push([+m[1], m.index + m[0].length]);
+    for (let k = 0; k < posicoes.length; k++) {
+      const [n, ini] = posicoes[k], fimMax = k + 1 < posicoes.length ? posicoes[k + 1][1] : t.length;
+      let corpo = t.slice(ini, fimMax); const e = corpo.lastIndexOf('endobj'); if (e >= 0) corpo = corpo.slice(0, e);
+      const si = corpo.search(/stream\r?\n/);
+      if (si >= 0 && corpo.slice(0, si).includes('<<')) {
+        const dict = corpo.slice(0, si), dIni = si + corpo.slice(si).match(/stream\r?\n/)[0].length;
+        let fim = corpo.lastIndexOf('endstream'); if (fim < 0) fim = corpo.length;
+        objs[n] = { dict, dados: corpo.slice(dIni, fim).replace(/\r?\n$/, '') };
+      } else objs[n] = { dict: corpo.trim() };
+    }
+    // objetos guardados em fluxos de objetos (PDF 1.5+)
+    for (const n of Object.keys(objs)) {
+      const o = objs[n];
+      if (!o.dados || !/\/Type\s*\/ObjStm/.test(o.dict)) continue;
+      let dados = bytesDe(o.dados);
+      if (/\/FlateDecode/.test(o.dict)) { dados = await inflar(dados); if (!dados) continue; }
+      const txt = latin1(dados), N = +(chave(o.dict, 'N') || {}).v || 0, first = +(chave(o.dict, 'First') || {}).v || 0;
+      const cab = txt.slice(0, first).trim().split(/\s+/).map(Number);
+      for (let k = 0; k < N; k++) {
+        const num = cab[2 * k], off = first + cab[2 * k + 1], prox = k + 1 < N ? first + cab[2 * k + 3] : txt.length;
+        if (!(num in objs)) objs[num] = { dict: txt.slice(off, prox).trim() };
+      }
+    }
+    const resolve = v => { let g = 0; while (v && v.tipo === 'ref' && g++ < 5) { const o = objs[v.v]; if (!o) return null; v = valorEm(o.dict, 0); } return v; };
+    // estado completo salvo por este site
+    let estado = null;
+    for (const n of Object.keys(objs)) { const v = chave(objs[n].dict, 'ForjaEstado'); if (v && v.tipo === 'str') { try { estado = JSON.parse(new TextDecoder().decode(bytesDe(v.v))); } catch (e) { /* ignora */ } break; } }
+    const criptografado = /\/Encrypt\s+\d+\s+\d+\s+R/.test(t) || Object.values(objs).some(o => /\/Filter\s*\/Standard/.test(o.dict) && /\/O\s*[(<]/.test(o.dict));
+    // campos do formulário
+    const nomeCompleto = (n, g = 0) => { const o = objs[n]; if (!o || g > 10) return ''; const T = chave(o.dict, 'T'), P = chave(o.dict, 'Parent'); const pai = P && P.tipo === 'ref' ? nomeCompleto(P.v, g + 1) : ''; return [pai, T ? T.v : ''].filter(Boolean).join('.'); };
+    const campos = [], vistos = new Set();
+    for (const n of Object.keys(objs)) {
+      const d = objs[n].dict; if (!d.startsWith('<<') || !/\/T\s*[(<]/.test(d)) continue;
+      const nome = nomeCompleto(n); if (!nome || vistos.has(nome)) continue;
+      let v = resolve(chave(d, 'V')), tipo = (chave(d, 'FT') || {}).v || '';
+      if (!tipo) { const P = chave(d, 'Parent'); if (P && objs[P.v]) tipo = (chave(objs[P.v].dict, 'FT') || {}).v || ''; }
+      if (!v) { const as = chave(d, 'AS'); if (as && as.tipo === 'nome') v = as; }
+      if (v && v.tipo === 'arr') v = { tipo: 'str', v: v.v.map(x => (resolve(x) || {}).v || '').join(', ') };
+      if (v && objs[n] && v.tipo === '?') v = null;
+      const val = !v ? '' : v.tipo === 'nome' ? (/^(Off|No|Não|Nao|0|False)$/i.test(v.v) ? '' : 'Sim') : String(v.v);
+      vistos.add(nome); campos.push({ n: nome, v: val.replace(/\r\n?/g, '\n').trim(), tipo });
+    }
+    return { estado, campos, criptografado };
+  }
+  window.FichaPDF = { montar, baixar, ler };
 })();
 
 </script>
@@ -1567,6 +1791,35 @@ window.T20_CORE = {"gerais":[{"n":"Acuidade com Arma","t":"Combate","pre":"Des 1
       ${acord('História e costumes' + (lo && lo.p ? ` <span class="pg">Tormenta20 p. ${lo.p}</span>` : ''), loreHtml(lo, [['hist', 'Origem e história'], ['cost', 'Costumes e sociedade'], ['aventura', 'Como aventureiros']]), true)}
       ${acord('Pode ser devoto de', `<p class="pequeno">${deusesDaRaca(r).map(d => defLink('deus', d)).join(', ') || '—'} <span class="muted">(além das divindades liberadas pela classe)</span></p>`)}`;
   }
+  // detalhe da raça escolhida, em blocos: resumo, o que ganha, história
+  const ATTR_CLASSE = { Arcanista: 'INT', Bárbaro: 'FOR', Bardo: 'CAR', Bucaneiro: 'DES', Caçador: 'DES', Cavaleiro: 'FOR', Clérigo: 'SAB', Druida: 'SAB', Guerreiro: 'FOR', Inventor: 'INT', Ladino: 'DES', Lutador: 'FOR', Nobre: 'CAR', Paladino: 'CAR', Treinador: 'CAR', Frade: 'SAB' };
+  const realceNum = h => h.replace(/(^|[\s(>])([+–-]\d+(?:d\d+)?(?:\s?m\b)?(?:\s(?:em|na|no|nos|nas)\s[A-ZÁÉÍÓÚ][\wçãéíóúâêô]+)?)/g, '$1<b class="rn">$2</b>');
+  function racaPainel(r) {
+    const lo = LORE.racas[chaveRaca(r)], hs = habsRaca(r), at = r.attr || {};
+    const bons = ATTR_IDS.filter(a => at[a] > 0);
+    const combina = CLASSES.filter(c => ATTR_CLASSE[c.n] && (bons.includes(ATTR_CLASSE[c.n]) || (r.free && !(r.free.except || []).includes(ATTR_CLASSE[c.n]) && !bons.length))).map(c => c.n);
+    const resumoLore = lo && lo.hist ? String(lo.hist).split(/(?<=\.)\s/)[0] : '';
+    return `<div class="rc-topo">
+        <div class="rc-id">
+          <div class="rc-nome">${esc(r.n)} ${fonteTag(r.src, r.p)}</div>
+          ${X.descricoes.racas[r.n] ? `<p class="rc-lead">${esc(X.descricoes.racas[r.n])}</p>` : resumoLore ? `<p class="rc-lead">${esc(resumoLore)}</p>` : ''}
+          ${combina.length ? `<p class="rc-combina"><small>Combina bem com</small> ${combina.map(n => `<span class="tag">${esc(n)}</span>`).join(' ')}</p>` : ''}
+        </div>
+        <div class="rc-ficha">
+          <div class="rc-attrs">${ATTR_IDS.map(a => { const v = at[a] || 0; return `<span class="${v > 0 ? 'mais' : v < 0 ? 'menos' : ''}"><small>${a}</small><b>${v ? sinal(v) : '0'}</b></span>`; }).join('')}</div>
+          ${r.free ? `<p class="rc-livre">+ ${r.free.v} em ${r.free.n} atributo${r.free.n > 1 ? 's' : ''} à sua escolha${r.free.except ? ' (exceto ' + r.free.except.join(', ') + ')' : ''} <a href="#rcEsc">escolher ↓</a></p>` : ''}
+          ${r.duende ? '<p class="rc-livre">Atributos definidos pelas escolhas de duende <a href="#rcEsc">↓</a></p>' : ''}
+          <div class="rc-dados"><span><small>Tamanho</small><b>${esc(r.size)}</b></span><span><small>Deslocamento</small><b>${r.speed}m</b></span>${r.devocao ? `<span><small>Devoção</small><b>${esc(r.devocao)}</b></span>` : ''}</div>
+        </div>
+      </div>
+      <h4 class="sub rc-h">O que você ganha <small>${hs.length} habilidade${hs.length !== 1 ? 's' : ''} de raça</small></h4>
+      <div class="rc-habs">${hs.map((h, i) => `<div class="rc-hab"><span class="rc-n">${i + 1}</span><div><div class="hab-n">${esc(h.n)}</div>${h.d ? `<div class="hab-d">${realceNum(fmtTexto(h.d))}</div>` : ''}</div></div>`).join('')}</div>`;
+  }
+  function racaLore(r) {
+    const lo = LORE.racas[chaveRaca(r)];
+    return acord('História e costumes' + (lo && lo.p ? ` <span class="pg">Tormenta20 p. ${lo.p}</span>` : ''), loreHtml(lo, [['hist', 'Origem e história'], ['cost', 'Costumes e sociedade'], ['aventura', 'Como aventureiros']]), false)
+      + acord('Pode ser devoto de', `<p class="pequeno">${deusesDaRaca(r).map(d => defLink('deus', d)).join(', ') || '—'} <span class="muted">(além das divindades liberadas pela classe)</span></p>`);
+  }
   function habsClasse(c) {
     const t = TABELAS[c.table];
     return t ? Object.entries(t.abil || {}).map(([n, d]) => ({ n, d, p: (t.pags || {})[n] })) : [];
@@ -1814,7 +2067,7 @@ window.T20_CORE = {"gerais":[{"n":"Acuidade com Arma","t":"Combate","pre":"Des 1
     const et = TODAS.find(e => e[0] === aba) || TODAS[0];
     main.insertAdjacentHTML('afterbegin', `<header class="hero-etapa ${aba === 'ficha' ? 'no-print' : ''}">
       <div class="regua"><span>${iEt >= 0 ? `Etapa ${dd(iEt + 1)} / ${dd(ETAPAS.length)}` : 'Forja de Heróis'}</span><span>${esc(et[1])}</span><span>Tormenta20</span></div>
-      <div class="hero-corpo"><h1 class="titulo-gigante" style="--len:${Math.max(6, ...String(et[1]).split(/\s+/).map(w => w.length))}">${esc(et[1])}</h1><p class="ajuda-etapa">${esc(et[2])}</p></div></header>`);
+      ${aba === 'personagem' ? '' : `<div class="hero-corpo"><h1 class="titulo-gigante" style="--len:${Math.max(6, ...String(et[1]).split(/\s+/).map(w => w.length))}">${esc(et[1])}</h1><p class="ajuda-etapa">${esc(et[2])}</p></div>`}</header>`);
     recolheAjuda(main);
     document.getElementById('barraNav').innerHTML = navInferior();
   }
@@ -1861,7 +2114,7 @@ window.T20_CORE = {"gerais":[{"n":"Acuidade com Arma","t":"Combate","pre":"Des 1
       <h3>Arquivo</h3>
       <div class="col-btn">
         <button class="btn sec" id="bExport">Exportar ficha (.json)</button>
-        <label class="btn sec">Importar ficha<input type="file" id="bImport" accept=".json" hidden></label>
+        <button class="btn sec" id="bImportar">Importar ficha (.json ou PDF)</button>
         <button class="btn sec perigo" id="bNovo">Começar nova ficha</button>
       </div>
       <p class="pequeno muted">A ficha é salva automaticamente neste navegador.</p></div>`;
@@ -1876,11 +2129,162 @@ window.T20_CORE = {"gerais":[{"n":"Acuidade com Arma","t":"Combate","pre":"Des 1
       a.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' }));
       a.download = (S.nome || 'personagem').replace(/\W+/g, '_') + '.t20.json'; a.click();
     };
-    g.querySelector('#bImport').onchange = e => {
-      const f = e.target.files[0]; if (!f) return;
-      f.text().then(t => { try { S = migra(JSON.parse(t)); fechaGaveta(); render(); } catch (err) { alert('Arquivo inválido.'); } });
-    };
+    g.querySelector('#bImportar').onclick = () => { fechaGaveta(); abrirImportar(); };
     g.querySelector('#bNovo').onclick = () => { if (confirm('Apagar a ficha atual e começar outra?')) { S = NOVO(); aba = 'personagem'; fechaGaveta(); render(); } };
+  }
+
+  // ------------------------------------------------------------------ importação de fichas (JSON do site, PDF do site, PDF editável de outra ficha)
+  const IMP_DEST = [['', '— ignorar —'], ['nome', 'Nome do herói'], ['jogador', 'Jogador'], ['raca', 'Raça'], ['classe', 'Classe (e nível)'], ['nivel', 'Nível'], ['origem', 'Origem'], ['divindade', 'Divindade'],
+    ...ATTR_IDS.map(a => ['attr:' + a, 'Atributo ' + a]), ['per', 'Perícia treinada'], ['pvAtual', 'PV atuais'], ['pmAtual', 'PM atuais'], ['tibares', 'Tibares'],
+    ['poderes', 'Poderes'], ['habilidades', 'Habilidades (só poderes reconhecidos)'], ['magias', 'Magias'], ['inventario', 'Inventário'], ['arma', 'Arma / ataque'], ['conceito', 'História e conceito'], ['notas', 'Anotações']];
+  const IMP_ATTR = { forca: 'FOR', for: 'FOR', str: 'FOR', destreza: 'DES', des: 'DES', dex: 'DES', constituicao: 'CON', con: 'CON', inteligencia: 'INT', int: 'INT', sabedoria: 'SAB', sab: 'SAB', wis: 'SAB', carisma: 'CAR', car: 'CAR', cha: 'CAR' };
+  const impPalavras = n => norm(String(n).replace(/([a-zà-ÿ])([A-Z])/g, '$1 $2').replace(/[_.\-\[\]0-9]+/g, ' ')).split(' ').filter(Boolean);
+  // sugere o destino de um campo pelo nome dele (fichas diferentes usam nomes diferentes)
+  function impDestino(c) {
+    const w = impPalavras(c.n), j = ' ' + w.join(' ') + ' ', tem = (...xs) => xs.some(x => j.includes(' ' + x));
+    const ehCheck = /^(Btn|Ch)$/.test(c.tipo) || c.v === 'Sim' || tem('trein', 'treino', 'trained', 'prof');
+    if (tem('jogador', 'player')) return 'jogador';
+    const sk = SKILL_NAMES.find(k => j.includes(' ' + norm(k) + ' '));
+    if (sk) return ehCheck ? 'per:' + sk : '';
+    const at = w.find(x => IMP_ATTR[x]);
+    if (at && w.length <= 4 && !tem('desl', 'contr', 'cd ', 'teste')) return 'attr:' + IMP_ATTR[at];
+    if (tem('raca', 'race', 'especie', 'ancestr')) return 'raca';
+    if (tem('classe', 'class')) return 'classe';
+    if (tem('nivel', 'level', 'nvl', 'nv ') && !tem('circulo', 'magia', 'carga')) return 'nivel';
+    if (tem('origem', 'origin', 'background')) return 'origem';
+    if (tem('divindade', 'deus', 'devoto', 'deity', 'god')) return 'divindade';
+    if (tem('nome', 'personagem', 'name', 'heroi')) return 'nome';
+    if (tem('pv', 'vida', 'hp') && tem('atual', 'current', 'agora')) return 'pvAtual';
+    if (tem('pm', 'mana') && tem('atual', 'current', 'agora')) return 'pmAtual';
+    if (tem('tibar', 'ts ', 'dinheiro', 'moeda', 'ouro', 'gold', 'riqueza')) return 'tibares';
+    if (tem('poder', 'talento', 'feat')) return 'poderes';
+    if (tem('habilidade', 'abilit')) return 'habilidades';
+    if (tem('magia', 'spell', 'grimorio', 'truque')) return tem('tipo', 'circulo', 'cd', 'chave', 'conhec', 'num', 'qtd', 'total', 'atrib', 'n ') || !/[a-zà-ÿ]{4}/i.test(c.v) ? '' : 'magias';
+    if (tem('inventario', 'equipamento', 'item', 'itens', 'mochila', 'bolsa', 'gear')) return 'inventario';
+    if (tem('arma', 'weapon', 'ataque') && tem('nome', 'name', 'arma', 'weapon') && !tem('bonus', 'dano', 'crit')) return 'arma';
+    if (tem('conceito', 'histori', 'historico')) return 'conceito';
+    if (tem('anota', 'nota', 'aparenc', 'descric', 'personalid', 'objetivo', 'aliad', 'observ')) return 'notas';
+    return '';
+  }
+  // acha um item da lista pelo texto (exato, depois o maior nome contido no texto, depois prefixo)
+  function impAcha(lista, txt, campo = 'n', prefixo = true) {
+    const q = norm(txt); if (!q) return null;
+    const nm = x => norm(typeof x === 'string' ? x : x[campo]);
+    return lista.find(x => nm(x) === q) || lista.filter(x => nm(x).length > 2 && (' ' + q + ' ').includes(' ' + nm(x) + ' ')).sort((a, b) => nm(b).length - nm(a).length)[0] || (prefixo && lista.find(x => nm(x).startsWith(q) && q.length > 3)) || null;
+  }
+  const impLinhas = v => String(v || '').split(/\n|;|•/).map(x => x.replace(/^\s*[-–*·]?\s*(\d+º\s*)?/, '').trim()).filter(Boolean);
+  function impAplicar(linhas) {
+    const N = NOVO(), rel = { ok: [], aviso: [] }, notas = [];
+    const val = d => linhas.filter(l => l.dest === d && l.v).map(l => l.v);
+    const um = d => val(d)[0] || '';
+    N.nome = um('nome'); N.jogador = um('jogador'); N.conceito = val('conceito').join('\n\n');
+    const S0 = S; S = N; // as funções de regra leem S
+    try {
+      if (um('raca')) { const r = impAcha(RACAS, um('raca')); if (r) { S.raca = r.n; rel.ok.push('Raça: ' + r.n); } else { rel.aviso.push('Raça não reconhecida: ' + um('raca')); notas.push('Raça (importada): ' + um('raca')); } }
+      // classe(s) e nível: "Guerreiro 5", "Guerreiro 3 / Ladino 2", "Arcanista (Necromante) 4"
+      const partes = [];
+      String(um('classe')).split(/\/|,|\+|\be\b/).forEach(pt => { const c = impAcha(CLASSES, pt.replace(/\d+/g, ' ')); if (c) partes.push({ c: c.n, n: +(pt.match(/\d+/) || [0])[0] }); });
+      let nivel = parseInt(um('nivel')) || partes.reduce((t, x) => t + x.n, 0) || 1;
+      nivel = Math.max(1, Math.min(20, nivel)); S.nivel = nivel;
+      if (partes.length) {
+        S.classe = partes[0].c;
+        if (partes.length > 1) { let L = (partes[0].n || 1) + 1; partes.slice(1).forEach(x => { for (let k = 0; k < (x.n || 1) && L <= 20; k++) S.multiNiveis[L++] = x.c; }); S.nivel = Math.max(S.nivel, L - 1); }
+        rel.ok.push('Classe: ' + nomeClasses() + ' · nível ' + S.nivel);
+      } else if (um('classe')) { rel.aviso.push('Classe não reconhecida: ' + um('classe')); notas.push('Classe (importada): ' + um('classe')); }
+      if (um('origem')) { const o = impAcha(ORIGENS, um('origem')); if (o) { S.origem = o.n; rel.ok.push('Origem: ' + o.n); } else rel.aviso.push('Origem não reconhecida: ' + um('origem')); }
+      if (um('divindade')) { const d = impAcha(B.DEUSES, um('divindade')); if (d) { S.divindade = d; rel.ok.push('Divindade: ' + d); } else rel.aviso.push('Divindade não reconhecida: ' + um('divindade')); }
+      // poderes (antes dos atributos: Aumento de Atributo mexe nos valores)
+      const vagas = slotsDefinidos().filter(sl => sl.lvl <= S.nivel && !sl.fixo && !sl.multi);
+      const pods = [], soltos = [];
+      [...val('poderes').map(v => [v, true]), ...val('habilidades').map(v => [v, false])].forEach(([v, livres]) => impLinhas(v).forEach(l => {
+        const nomeL = l.split(/[:(—–]/)[0];
+        const p = impAcha(POWERS, nomeL) || (nomeL.length < 40 ? impAcha(POWERS, l) : null);
+        if (p && !pods.some(x => x.n === p.n && !p.repeat)) pods.push(p); else if (!p && livres) soltos.push(l);
+      }));
+      pods.forEach(p => { const sl = vagas.find(x => !S.slots[x.k] && foraSlot(p, x) === false) || vagas.find(x => !S.slots[x.k] && !x.tipos && !/^x/.test(x.k)); if (sl) S.slots[sl.k] = { n: p.n, tipo: p.tipo }; else soltos.push(p.n); });
+      soltos.forEach(l => { const [n, ...d] = l.split(':'); S.extras.push({ n: n.trim().slice(0, 60), d: d.join(':').trim() }); });
+      if (pods.length) rel.ok.push(`Poderes: ${pods.length} reconhecido${pods.length > 1 ? 's' : ''}`);
+      if (soltos.length) rel.aviso.push(`${soltos.length} poder(es) não reconhecido(s) viraram habilidades personalizadas`);
+      // atributos: aceita modificador (T20) ou valor antigo (10, 14…); ajusta a base para chegar no total
+      const alvo = {};
+      ATTR_IDS.forEach(a => { const v = um('attr:' + a); if (v === '') return; let n = parseInt(String(v).replace('–', '-').replace('+', '')); if (isNaN(n)) return; alvo[a] = n; });
+      if (Object.values(alvo).some(n => n > 7)) Object.keys(alvo).forEach(a => { alvo[a] = Math.floor((alvo[a] - 10) / 2); });
+      if (Object.keys(alvo).length) {
+        S.attrModo = 'livre';
+        const atual = atributos(); Object.keys(alvo).forEach(a => { S.base[a] = (+S.base[a] || 0) + alvo[a] - atual[a]; });
+        rel.ok.push('Atributos: ' + Object.entries(alvo).map(([a, n]) => a + ' ' + sinal(n)).join(', '));
+      }
+      // perícias treinadas: preenche fixas, de classe e de Inteligência; o resto vira treino extra
+      const trein = SKILL_NAMES.filter(k => linhas.some(l => l.dest === 'per:' + k && l.v));
+      const c = classe();
+      if (c && trein.length) {
+        c.fixed.forEach((f, i) => { if (Array.isArray(f)) { const x = f.find(k => trein.includes(k)); if (x) S.per.fixo[i] = x; } });
+        const vg = vagasPericias();
+        trein.filter(k => !periciasTreinadas().has(k) && c.list.includes(k)).slice(0, vg.classe).forEach(k => S.per.classe.push(k));
+        trein.filter(k => !periciasTreinadas().has(k)).slice(0, vg.int).forEach(k => S.per.int.push(k));
+      }
+      const extra = trein.filter(k => !periciasTreinadas().has(k)); S.per.extra = extra;
+      if (trein.length) rel.ok.push(`Perícias treinadas: ${trein.length}` + (extra.length ? ` (${extra.length} como treino extra ⚠: ${extra.join(', ')})` : ''));
+      // magias
+      val('magias').forEach(v => impLinhas(v).forEach(l => {
+        const sp = impAcha(SPELLS, l.split(/[—–:(]/)[0]); if (sp) { if (!S.magias.includes(sp.n)) S.magias.push(sp.n); }
+        else if (l.length < 60) S.magiasManuais.push({ n: l, c: +(l.match(/(\d)\s*º/) || [0, 1])[1] });
+      }));
+      if (S.magias.length + S.magiasManuais.length) rel.ok.push(`Magias: ${S.magias.length} reconhecida(s)${S.magiasManuais.length ? `, ${S.magiasManuais.length} manual(is)` : ''}`);
+      // inventário e armas
+      const itens = [...val('inventario'), ...val('arma')].flatMap(impLinhas);
+      itens.forEach(l => {
+        const q = +(l.match(/[x×]\s*(\d+)\s*$/i) || l.match(/^(\d+)\s*[x×]?\s+/) || [0, 1])[1] || 1, nome = l.replace(/[x×]\s*\d+\s*$/i, '').replace(/^\d+\s*[x×]?\s+/, '').trim();
+        const w = impAcha(ARMAS, nome, 'n', false), ar = impAcha(ARMADURAS, nome, 'n', false), mg = impAcha(MAGICOS, nome, 'n', false);
+        if (w && norm(w.n).length >= norm(nome).length - 12) { if (!S.equip.armas.includes(w.n)) S.equip.armas.push(w.n); }
+        else if (ar && /Escudo/i.test(ar.cat || ar.n)) S.equip.escudo = ar.n;
+        else if (ar) S.equip.armadura = ar.n;
+        else if (mg) S.equip.magicos.push(mg.n);
+        else if (!linhas.some(x => x.dest === 'arma' && x.v === l)) S.equip.itens.push({ n: nome, q });
+      });
+      if (itens.length) rel.ok.push(`Inventário: ${S.equip.armas.length} arma(s), ${[S.equip.armadura, S.equip.escudo].filter(Boolean).length} armadura/escudo, ${S.equip.itens.length + S.equip.magicos.length} outro(s)`);
+      const tb = um('tibares'); if (tb) S.equip.tibares = parseInt(String(tb).replace(/\D/g, '')) || 0;
+      if (um('pvAtual')) S.vida.pv = um('pvAtual'); if (um('pmAtual')) S.vida.pm = um('pmAtual');
+      S.notas = [...val('notas'), ...notas].join('\n\n');
+      S.ataquesInit = false;
+    } catch (e) { S = S0; throw e; }
+    return rel;
+  }
+  function abrirImportar() {
+    let ov = document.getElementById('impModal');
+    if (!ov) { ov = document.createElement('div'); ov.id = 'impModal'; ov.className = 'modal'; document.body.appendChild(ov); ov.addEventListener('click', e => { if (e.target === ov || e.target.closest('.fechar')) ov.hidden = true; }); }
+    const tela = html => { ov.innerHTML = `<div class="caixa-modal imp"><button class="fechar" title="fechar">✕</button>${html}</div>`; ov.hidden = false; };
+    tela(`<h3>Importar ficha</h3>
+      <p>Escolha um arquivo. O site reconhece três tipos:</p>
+      <ul class="imp-tipos"><li><b>.json</b> exportado por este site (ficha completa).</li><li><b>PDF baixado deste site</b> (ficha completa; os PDFs antigos são lidos pelos campos).</li><li><b>PDF editável de outra ficha de Tormenta20</b>: o site lê os campos preenchidos, sugere onde cada um entra e você confere antes de importar.</li></ul>
+      <label class="btn imp-arq">Escolher arquivo…<input type="file" id="impArq" accept=".json,.pdf,application/pdf,application/json" hidden></label>
+      <p class="pequeno muted">A importação substitui a ficha atual. Exporte-a antes, se quiser guardá-la.</p>`);
+    ov.querySelector('#impArq').onchange = async e => {
+      const f = e.target.files[0]; if (!f) return;
+      const buf = new Uint8Array(await f.arrayBuffer());
+      const fim = (novo, rel) => { S = migra(novo); aba = 'personagem'; salvar(); render(); tela(`<h3>Ficha importada</h3>${rel ? `<ul class="imp-rel">${rel.ok.map(x => `<li class="ok">✓ ${esc(x)}</li>`).join('')}${rel.aviso.map(x => `<li class="av">⚠ ${esc(x)}</li>`).join('')}</ul><p class="pequeno muted">Confira as etapas: escolhas que a outra ficha não informa (benefícios de origem, perícias por etapa, magias sem nome conhecido) podem precisar de ajuste.</p>` : '<p>A ficha completa foi carregada.</p>'}<div class="linha"><button class="btn fechar-ok">Ver a ficha</button></div>`); ov.querySelector('.fechar-ok').onclick = () => { ov.hidden = true; aba = 'ficha'; render(); window.scrollTo(0, 0); }; };
+      try {
+        if (buf[0] === 0x7B || /\.json$/i.test(f.name)) { fim(JSON.parse(new TextDecoder().decode(buf))); return; }
+        const r = await window.FichaPDF.ler(buf);
+        if (r.estado) { fim(r.estado); return; }
+        const comValor = r.campos.filter(c => c.v && !/^[—–-]$/.test(c.v));
+        if (!comValor.length) { tela(`<h3>Nenhum dado encontrado</h3><p>${r.criptografado ? 'Este PDF é protegido (criptografado) e o navegador não consegue ler os campos. Abra-o num leitor de PDF, use “Salvar como” / “Imprimir para PDF” sem proteção, ou copie os dados à mão.' : r.campos.length ? 'O PDF tem campos de formulário, mas estão vazios.' : 'Este PDF não tem campos de formulário preenchíveis (pode ser uma ficha escaneada ou “achatada”).'}</p><div class="linha"><button class="btn sec" id="impVolta">Escolher outro arquivo</button></div>`); ov.querySelector('#impVolta').onclick = abrirImportar; return; }
+        const linhas = comValor.map(c => ({ ...c, dest: impDestino(c) }));
+        // um campo por destino simples; o resto fica para conferência
+        const unicos = ['nome', 'jogador', 'raca', 'classe', 'nivel', 'origem', 'divindade', 'pvAtual', 'pmAtual', 'tibares', ...ATTR_IDS.map(a => 'attr:' + a)];
+        unicos.forEach(d => { const ls = linhas.filter(l => l.dest === d); if (ls.length > 1) { const pref = ls.find(l => /mod/i.test(l.n)) || ls[0]; ls.forEach(l => { if (l !== pref) l.dest = ''; }); } });
+        const opDest = l => `<select data-imp="${linhas.indexOf(l)}">${IMP_DEST.map(([k, t]) => k === 'per' ? `<optgroup label="Perícia treinada">${SKILL_NAMES.map(sk => `<option value="per:${esc(sk)}" ${l.dest === 'per:' + sk ? 'selected' : ''}>${esc(sk)}</option>`).join('')}</optgroup>` : `<option value="${k}" ${l.dest === k ? 'selected' : ''}>${t}</option>`).join('')}</select>`;
+        const nRec = linhas.filter(l => l.dest).length;
+        tela(`<h3>Conferir importação</h3>
+          <p>Encontrei <b>${linhas.length}</b> campos preenchidos em <b>${esc(f.name)}</b> e reconheci <b>${nRec}</b>. Ajuste o destino de cada um se precisar. Valores calculados (Defesa, totais de perícia, PV/PM máximos) são refeitos pelo site a partir das escolhas.</p>
+          <div class="imp-tabela"><table><tr><th>Campo no PDF</th><th>Valor</th><th>Vai para</th></tr>
+          ${[...linhas].sort((a, b) => !!b.dest - !!a.dest).map(l => `<tr class="${l.dest ? '' : 'ign'}"><td><code>${esc(l.n.length > 34 ? '…' + l.n.slice(-33) : l.n)}</code></td><td>${esc(l.v.length > 80 ? l.v.slice(0, 78) + '…' : l.v).replace(/\n/g, '<br>')}</td><td>${opDest(l)}</td></tr>`).join('')}</table></div>
+          <div class="linha imp-acoes"><button class="btn sec" id="impVolta">Outro arquivo</button><button class="btn" id="impOk">Importar ficha</button></div>`);
+        ov.querySelectorAll('[data-imp]').forEach(sel => sel.onchange = () => { linhas[+sel.dataset.imp].dest = sel.value; sel.closest('tr').classList.toggle('ign', !sel.value); });
+        ov.querySelector('#impVolta').onclick = abrirImportar;
+        ov.querySelector('#impOk').onclick = () => { const S0 = S; try { const rel = impAplicar(linhas); fim(S, rel); } catch (err) { S = S0; console.error(err); alert('Não consegui importar: ' + err.message); } };
+      } catch (err) { console.error(err); tela(`<h3>Arquivo não reconhecido</h3><p>${esc(err.message || String(err))}</p><div class="linha"><button class="btn sec" id="impVolta">Escolher outro arquivo</button></div>`); ov.querySelector('#impVolta').onclick = abrirImportar; }
+    };
   }
   document.getElementById('bAjustes').onclick = abreGaveta;
   document.addEventListener('keydown', e => { if (e.key === 'Escape') fechaGaveta(); });
@@ -1895,25 +2299,57 @@ window.T20_CORE = {"gerais":[{"n":"Acuidade com Arma","t":"Combate","pre":"Des 1
 
   // ------------------------------------------------------------------ 1. início
   function rPersonagem(m) {
+    const r = raca(), c = classe();
+    const etapas = ETAPAS.filter(e => e[0] !== 'personagem');
+    const sts = etapas.map(e => statusAba(e[0]));
+    const feitas = sts.filter(x => x === 'ok').length, total = sts.filter(x => x !== 'na').length;
+    const comecou = !!(S.nome || S.raca || S.classe);
+    const PAT = [['Iniciante', 1, 4, 'Recém-saído da vila'], ['Veterano', 5, 10, 'Já tem cicatrizes e fama'], ['Campeão', 11, 16, 'Conhecido em todo o reino'], ['Lenda', 17, 20, 'Lutando contra deuses']];
+    const proxima = etapas.find((e, i) => sts[i] === 'pend') || etapas.find((e, i) => !sts[i]) || etapas[0];
     m.innerHTML = `
+      <section class="ini-hero">
+        <div class="ini-hero-txt">
+          <p class="ini-kicker">Builder de fichas · Tormenta20</p>
+          <h1 class="ini-titulo">Forje seu herói <span>passo a passo.</span></h1>
+          <p class="ini-lead">Escolha raça, classe, origem, poderes e magias com as regras conferidas a cada etapa. No fim, a ficha sai pronta para imprimir ou em PDF editável.</p>
+          <div class="ini-acoes">
+            <button class="btn" data-aba="${comecou ? proxima[0] : 'raca'}">${comecou ? 'Continuar: ' + esc(proxima[1]) : 'Começar pela raça'} →</button>
+            <button class="btn sec" id="iniImp">Importar ficha</button>
+            ${comecou ? '<button class="lnk" data-aba="ficha">ver ficha</button>' : ''}
+          </div>
+        </div>
+        <aside class="ini-cartao ${comecou ? '' : 'vazio'}" aria-label="Resumo do herói">
+          <div class="ini-c-topo"><span>Seu herói</span><span>${String(S.nivel).padStart(2, '0')} · ${PATAMAR(S.nivel)}</span></div>
+          <div class="ini-c-nome">${esc(S.nome || 'Sem nome')}</div>
+          <div class="ini-c-sub">${esc([r && r.n, c && nomeClasses(), S.origem].filter(Boolean).join(' · ') || 'Raça, classe e origem aparecem aqui')}</div>
+          <div class="ini-c-num"><span><small>PV</small><b>${c ? pv() : '—'}</b></span><span><small>PM</small><b>${c ? pm() : '—'}</b></span><span><small>Defesa</small><b>${c ? defesa() : '—'}</b></span></div>
+          <div class="ini-c-prog"><div class="ini-barra"><i style="width:${Math.round(100 * feitas / Math.max(1, total))}%"></i></div><small>${feitas} de ${total} etapas concluídas</small></div>
+        </aside>
+      </section>
       <div class="painel"><div class="faixa">Identidade</div>
-        <div class="grade g3">
+        <div class="grade g2">
           <div><label for="fNome">Nome do herói</label><input id="fNome" value="${esc(S.nome)}" placeholder="ex.: Lisandra de Valkaria"></div>
           <div><label for="fJog">Jogador</label><input id="fJog" value="${esc(S.jogador)}" placeholder="opcional"></div>
-          <div><label for="fNivel">Nível</label><select id="fNivel">${Array.from({ length: 20 }, (_, i) => `<option value="${i + 1}" ${S.nivel === i + 1 ? 'selected' : ''}>${i + 1}º nível — ${PATAMAR(i + 1)}</option>`).join('')}</select></div>
         </div>
+        <label class="ini-rot">Nível do personagem <b>${S.nivel}º</b></label>
+        <div class="ini-pat">${PAT.map(([n, a, z, d]) => `<button class="${S.nivel >= a && S.nivel <= z ? 'sel' : ''}" data-pat="${a}"><b>${n}</b><small>níveis ${a}–${z}</small><span>${d}</span></button>`).join('')}</div>
+        <div class="ini-niveis">${Array.from({ length: 20 }, (_, i) => `<button class="${S.nivel === i + 1 ? 'sel' : ''}" data-niv="${i + 1}" aria-label="Nível ${i + 1}">${i + 1}</button>`).join('')}</div>
+        <p class="pequeno muted">Na dúvida, comece no 1º nível — é o padrão das campanhas novas.</p>
         <details class="mais" ${S.conceito ? 'open' : ''}><summary>História e conceito (opcional)</summary><textarea id="fConc" placeholder="Quem é, de onde veio, o que busca…">${esc(S.conceito)}</textarea></details>
       </div>
-      <div class="painel guia"><div class="faixa">Como funciona</div>
-        <ol class="passos">
-          <li><b>Siga as etapas</b> no topo, da esquerda para a direita. O botão <b>Próximo</b> leva à seguinte.</li>
-          <li>Toque em <span class="info" aria-hidden="true">i</span> ou num nome sublinhado para ler a explicação completa.</li>
-          <li>O que estiver fora das regras ganha <span class="tag fora">⚠</span> — nada é bloqueado no modo livre (mude em <b>Ajustes</b>).</li>
-          <li>Ao final, abra a <b>Ficha</b> para imprimir ou salvar em PDF. Tudo é salvo neste navegador.</li>
-        </ol>
+      <div class="painel"><div class="faixa">Sua jornada</div>
+        <ol class="ini-trilha">${etapas.map((e, i) => `<li><button data-aba="${e[0]}" class="st-${sts[i] || 'vazio'}"><span class="n">${String(i + 2).padStart(2, '0')}</span><span class="t">${esc(e[1])}</span><span class="d">${esc(e[2])}</span><span class="s">${sts[i] === 'ok' ? '✓ feito' : sts[i] === 'pend' ? 'pendente' : sts[i] === 'na' ? 'não se aplica' : 'opcional / a fazer'}</span></button></li>`).join('')}</ol>
+      </div>
+      <div class="ini-dicas">
+        <div><b>ℹ Definições</b><span>Toque em <span class="info" aria-hidden="true">i</span> ou num nome sublinhado para ler a regra completa.</span></div>
+        <div><b>⚠ Modo livre</b><span>Nada é bloqueado: o que sai das regras ganha ⚠ e aparece na validação. Mude em Ajustes.</span></div>
+        <div><b>✓ Salvo sozinho</b><span>Tudo fica neste navegador. Exporte (.json ou PDF) para levar a outro aparelho.</span></div>
       </div>`;
     const bind = (id, k, f) => m.querySelector(id).addEventListener('change', e => set(() => { S[k] = f ? f(e.target.value) : e.target.value; }));
-    bind('#fNome', 'nome'); bind('#fJog', 'jogador'); bind('#fConc', 'conceito'); bind('#fNivel', 'nivel', v => +v);
+    bind('#fNome', 'nome'); bind('#fJog', 'jogador'); bind('#fConc', 'conceito');
+    m.querySelectorAll('[data-niv]').forEach(b => b.onclick = () => set(() => { S.nivel = +b.dataset.niv; }));
+    m.querySelectorAll('[data-pat]').forEach(b => b.onclick = () => set(() => { const a = +b.dataset.pat; if (PATAMAR(S.nivel) !== PATAMAR(a)) S.nivel = a; }));
+    m.querySelector('#iniImp').onclick = abrirImportar;
   }
   // ------------------------------------------------------------------ 5. divindade
   function rDivindade(m) {
@@ -1994,7 +2430,7 @@ window.T20_CORE = {"gerais":[{"n":"Acuidade com Arma","t":"Combate","pre":"Des 1
     m.querySelectorAll('[data-raca]').forEach(b => b.onclick = () => set(() => escolheRaca(b.dataset.raca)));
     if (!r) return;
     const d = m.querySelector('#detRaca');
-    let html = `<div class="painel"><div class="faixa">${esc(r.n)} ${fonteTag(r.src, r.p)}</div>${racaInfo(r)}`;
+    let html = `<div class="painel rc"><div class="faixa">Raça escolhida</div>${racaPainel(r)}</div><div class="painel" id="rcEsc"><div class="faixa">Suas escolhas de raça</div>`;
     if (r.free) {
       html += `<h4>Atributos à escolha (+${r.free.v} em ${r.free.n} diferentes${r.free.except ? ', exceto ' + r.free.except.join(', ') : ''})</h4><div class="linha">`;
       for (let i = 0; i < r.free.n; i++) html += `<select data-livre="${i}" style="width:auto"><option value="">—</option>${ATTR_IDS.filter(a => !(r.free.except || []).includes(a) && !(r.attr && r.attr[a])).map(a => `<option ${S.racaLivre[i] === a ? 'selected' : ''} ${S.racaLivre.includes(a) && S.racaLivre[i] !== a ? 'disabled' : ''}>${a}</option>`).join('')}</select>`;
@@ -2011,7 +2447,7 @@ window.T20_CORE = {"gerais":[{"n":"Acuidade com Arma","t":"Combate","pre":"Des 1
         ${chips([['Furtividade', sinal(t.furt)], ['Manobras', sinal(t.man)], ['Espaço', t.esp], ['Armas', t.passos ? (t.passos > 0 ? '+' : '–') + Math.abs(t.passos) + ' passo' + (Math.abs(t.passos) > 1 ? 's' : '') + ' de dano' : 'normais']])}</div>
         <p class="pequeno muted">Altere se uma habilidade, magia ou o mestre mudar seu tamanho. Os modificadores entram em Furtividade e no dano dos golpes com armas (Livro Básico, p. 106).${S.tamanho && S.tamanho !== tr ? ' <span class="fora">Diferente do tamanho da raça.</span>' : ''}</p></div>`; }
     if (r.duende) html += duendeHtml();
-    html += '</div>';
+    html += `</div><div class="painel">${racaLore(r)}</div>`;
     const prr = POWERS.filter(p => p.tipo === 'Raça' && on(p.src) && racaAceita(p));
     if (prr.length) html += `<div class="painel">${acord(`Poderes de raça disponíveis (${prr.length}) <span class="pg">Heróis de Arton · escolha na etapa Poderes</span>`, habCards(prr.map(p => ({ n: p.n, d: p.d }))))}</div>`;
     d.innerHTML = html;
@@ -3170,7 +3606,8 @@ window.T20_CORE = {"gerais":[{"n":"Acuidade com Arma","t":"Combate","pre":"Des 1
         nMagias: S.magias.length + S.magiasManuais.length,
         magias: listaMagias.map(x => { const n = txt(x.h); const s = SPELLS.find(y => y.n === n); return `${x.c}º ${n}${s && s.resumo ? ' — ' + s.resumo : ''}`; }).join('\n'),
         inventario: [arm ? nomeSup(arm.n, S.equip.sup.armadura, 'armadura') : '', esc_ ? nomeSup(esc_.n, S.equip.sup.escudo, 'escudo') : '', ...S.equip.armas.map((n, i) => nomeSup(n, (S.equip.sup.armas || [])[i])), ...S.equip.itens.map(i => i.n + (i.q > 1 ? ' ×' + i.q : '')), ...S.equip.magicos, prato ? 'Prato especial: ' + prato.n : ''].filter(Boolean).join('\n'),
-        tibares: S.equip.tibares, notas: S.notas || ''
+        tibares: S.equip.tibares, notas: S.notas || '',
+        estado: JSON.stringify(S)
       };
       const arq = (S.nome || 'personagem').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w-]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || 'personagem';
       window.FichaPDF.baixar(dados, 'ficha-' + arq + '.pdf');

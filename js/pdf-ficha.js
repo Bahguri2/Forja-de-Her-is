@@ -85,7 +85,7 @@
         pg.annots.push(n); fields.push(n);
         api.rect(x, y, s, s, { lw: .6, stroke: TINTA });
       },
-      gerar(titulo) {
+      gerar(titulo, estado) {
         const pagesN = novo(), pageNums = [];
         pages.forEach(p => {
           const cont = def(novo(), stream('', p.c.join('\n')));
@@ -95,7 +95,7 @@
         });
         def(pagesN, `<< /Type /Pages /Kids [${pageNums.map(n => n + ' 0 R').join(' ')}] /Count ${pageNums.length} >>`);
         const acro = def(novo(), `<< /Fields [${fields.map(n => n + ' 0 R').join(' ')}] /NeedAppearances true /DA (/Helv 0 Tf 0 g) /DR << /Font << /Helv ${fHelv} 0 R /ZaDb ${fZa} 0 R >> >> >>`);
-        const info = def(novo(), `<< /Title ${u16(titulo)} /Creator ${u16('Forja de Heróis')} /Producer ${u16('Forja de Heróis')} >>`);
+        const info = def(novo(), `<< /Title ${u16(titulo)} /Creator ${u16('Forja de Heróis')} /Producer ${u16('Forja de Heróis')}${estado ? ' /ForjaEstado <' + Array.from(new TextEncoder().encode(estado), b => b.toString(16).padStart(2, '0')).join('') + '>' : ''} >>`);
         const cat = def(novo(), `<< /Type /Catalog /Pages ${pagesN} 0 R /AcroForm ${acro} 0 R >>`);
         let out = '%PDF-1.6\n%\xE2\xE3\xCF\xD3\n'; const offs = [];
         objs.forEach((o, i) => { offs.push(out.length); out += `${i + 1} 0 obj\n${o}\nendobj\n`; });
@@ -208,7 +208,7 @@
     let yr = y + 46;
     rot(xr, yr - 3, 'Histórico, objetivos, aliados');
     P.campo('anotacoes', xr, yr, wr, H - M - 10 - yr, d.notas, { multi: true, size: 7.4 }); P.rect(xr, yr, wr, H - M - 10 - yr, { lw: .5, stroke: LINHA });
-    return P.gerar('Ficha — ' + (d.nome || 'personagem'));
+    return P.gerar('Ficha — ' + (d.nome || 'personagem'), d.estado);
   }
 
   function baixar(dados, arquivo) {
@@ -218,5 +218,121 @@
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
   }
-  window.FichaPDF = { montar, baixar };
+
+  // ---- leitura de PDFs com formulário (AcroForm), sem bibliotecas
+  // devolve { estado (ficha completa, se o PDF veio deste site), campos: [{ n, v, tipo }], criptografado }
+  async function inflar(bytes) {
+    for (const fmt of ['deflate', 'deflate-raw']) {
+      try {
+        const ds = new DecompressionStream(fmt), w = ds.writable.getWriter();
+        w.write(bytes).catch(() => {}); w.close().catch(() => {});
+        const out = new Uint8Array(await new Response(ds.readable).arrayBuffer());
+        if (out.length) return out;
+      } catch (e) { /* tenta o próximo formato */ }
+    }
+    return null;
+  }
+  const latin1 = b => { let s = ''; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode.apply(null, b.subarray(i, i + 8192)); return s; };
+  const bytesDe = s => { const b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i) & 255; return b; };
+  function textoPdf(b) { // bytes de string PDF → texto
+    if (b[0] === 0xFE && b[1] === 0xFF) { let s = ''; for (let i = 2; i + 1 < b.length; i += 2) s += String.fromCharCode((b[i] << 8) | b[i + 1]); return s; }
+    if (b[0] === 0xEF && b[1] === 0xBB && b[2] === 0xBF) return new TextDecoder().decode(b.subarray(3));
+    const esp = { 0x80: '•', 0x84: '—', 0x85: '–', 0x8D: '“', 0x8E: '”', 0x8F: '‘', 0x90: '’', 0x91: '‚', 0x92: '™', 0x93: 'ﬁ', 0x94: 'ﬂ', 0xA0: '€' };
+    let s = ''; for (const c of b) s += esp[c] || String.fromCharCode(c); return s;
+  }
+  // lê um valor PDF a partir da posição i do texto t: string literal, hex, nome, número, referência ou array
+  function valorEm(t, i) {
+    while (i < t.length && /\s/.test(t[i])) i++;
+    const c = t[i];
+    if (c === '(') {
+      let n = 1, j = i + 1, out = [];
+      while (j < t.length && n) {
+        const ch = t[j];
+        if (ch === '\\') {
+          const nx = t[j + 1], mp = { n: 10, r: 13, t: 9, b: 8, f: 12, '(': 40, ')': 41, '\\': 92 };
+          if (nx in mp) { out.push(mp[nx]); j += 2; continue; }
+          if (/[0-7]/.test(nx)) { const o = t.slice(j + 1, j + 4).match(/^[0-7]{1,3}/)[0]; out.push(parseInt(o, 8) & 255); j += 1 + o.length; continue; }
+          if (nx === '\r' || nx === '\n') { j += 2; if (nx === '\r' && t[j] === '\n') j++; continue; }
+          j++; continue;
+        }
+        if (ch === '(') n++; else if (ch === ')') { n--; if (!n) break; }
+        out.push(ch.charCodeAt(0) & 255); j++;
+      }
+      return { tipo: 'str', v: textoPdf(Uint8Array.from(out)), fim: j + 1 };
+    }
+    if (c === '<' && t[i + 1] !== '<') {
+      const j = t.indexOf('>', i); let h = t.slice(i + 1, j).replace(/\s/g, ''); if (h.length % 2) h += '0';
+      const b = new Uint8Array(h.length / 2); for (let k = 0; k < b.length; k++) b[k] = parseInt(h.substr(k * 2, 2), 16);
+      return { tipo: 'str', v: textoPdf(b), fim: j + 1 };
+    }
+    if (c === '/') { const m = t.slice(i + 1).match(/^[^\s\/\[\]()<>{}%]*/)[0]; return { tipo: 'nome', v: m.replace(/#([0-9a-f]{2})/gi, (_, h) => String.fromCharCode(parseInt(h, 16))), fim: i + 1 + m.length }; }
+    let m = t.slice(i, i + 40).match(/^(\d+)\s+(\d+)\s+R\b/); if (m) return { tipo: 'ref', v: +m[1], fim: i + m[0].length };
+    m = t.slice(i, i + 30).match(/^[+-]?\d*\.?\d+/); if (m) return { tipo: 'num', v: m[0], fim: i + m[0].length };
+    if (c === '[') { const vs = []; let j = i + 1; for (let g = 0; g < 200; g++) { while (/\s/.test(t[j])) j++; if (t[j] === ']' || j >= t.length) break; const x = valorEm(t, j); if (x.fim <= j) break; vs.push(x); j = x.fim; } return { tipo: 'arr', v: vs, fim: j + 1 }; }
+    return { tipo: '?', v: '', fim: i + 1 };
+  }
+  // chave no nível de topo de um dicionário (ignora dicionários aninhados)
+  function chave(dict, k) {
+    let prof = 0;
+    for (let i = 0; i < dict.length; i++) {
+      const c = dict[i];
+      if (c === '(') { i = valorEm(dict, i).fim - 1; continue; }
+      if (c === '<' && dict[i + 1] === '<') { prof++; i++; continue; }
+      if (c === '>' && dict[i + 1] === '>') { prof--; i++; continue; }
+      if (prof === 1 && c === '/' && dict.startsWith('/' + k, i) && /[\s\/\[(<]/.test(dict[i + 1 + k.length] || ' ')) return valorEm(dict, i + 1 + k.length);
+    }
+    return null;
+  }
+  async function ler(buf) {
+    const bytes = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
+    const t = latin1(bytes);
+    if (!t.startsWith('%PDF')) throw new Error('não é um PDF');
+    const objs = {};
+    const re = /(\d+)\s+(\d+)\s+obj\b/g; let m;
+    const posicoes = []; while ((m = re.exec(t))) posicoes.push([+m[1], m.index + m[0].length]);
+    for (let k = 0; k < posicoes.length; k++) {
+      const [n, ini] = posicoes[k], fimMax = k + 1 < posicoes.length ? posicoes[k + 1][1] : t.length;
+      let corpo = t.slice(ini, fimMax); const e = corpo.lastIndexOf('endobj'); if (e >= 0) corpo = corpo.slice(0, e);
+      const si = corpo.search(/stream\r?\n/);
+      if (si >= 0 && corpo.slice(0, si).includes('<<')) {
+        const dict = corpo.slice(0, si), dIni = si + corpo.slice(si).match(/stream\r?\n/)[0].length;
+        let fim = corpo.lastIndexOf('endstream'); if (fim < 0) fim = corpo.length;
+        objs[n] = { dict, dados: corpo.slice(dIni, fim).replace(/\r?\n$/, '') };
+      } else objs[n] = { dict: corpo.trim() };
+    }
+    // objetos guardados em fluxos de objetos (PDF 1.5+)
+    for (const n of Object.keys(objs)) {
+      const o = objs[n];
+      if (!o.dados || !/\/Type\s*\/ObjStm/.test(o.dict)) continue;
+      let dados = bytesDe(o.dados);
+      if (/\/FlateDecode/.test(o.dict)) { dados = await inflar(dados); if (!dados) continue; }
+      const txt = latin1(dados), N = +(chave(o.dict, 'N') || {}).v || 0, first = +(chave(o.dict, 'First') || {}).v || 0;
+      const cab = txt.slice(0, first).trim().split(/\s+/).map(Number);
+      for (let k = 0; k < N; k++) {
+        const num = cab[2 * k], off = first + cab[2 * k + 1], prox = k + 1 < N ? first + cab[2 * k + 3] : txt.length;
+        if (!(num in objs)) objs[num] = { dict: txt.slice(off, prox).trim() };
+      }
+    }
+    const resolve = v => { let g = 0; while (v && v.tipo === 'ref' && g++ < 5) { const o = objs[v.v]; if (!o) return null; v = valorEm(o.dict, 0); } return v; };
+    // estado completo salvo por este site
+    let estado = null;
+    for (const n of Object.keys(objs)) { const v = chave(objs[n].dict, 'ForjaEstado'); if (v && v.tipo === 'str') { try { estado = JSON.parse(new TextDecoder().decode(bytesDe(v.v))); } catch (e) { /* ignora */ } break; } }
+    const criptografado = /\/Encrypt\s+\d+\s+\d+\s+R/.test(t) || Object.values(objs).some(o => /\/Filter\s*\/Standard/.test(o.dict) && /\/O\s*[(<]/.test(o.dict));
+    // campos do formulário
+    const nomeCompleto = (n, g = 0) => { const o = objs[n]; if (!o || g > 10) return ''; const T = chave(o.dict, 'T'), P = chave(o.dict, 'Parent'); const pai = P && P.tipo === 'ref' ? nomeCompleto(P.v, g + 1) : ''; return [pai, T ? T.v : ''].filter(Boolean).join('.'); };
+    const campos = [], vistos = new Set();
+    for (const n of Object.keys(objs)) {
+      const d = objs[n].dict; if (!d.startsWith('<<') || !/\/T\s*[(<]/.test(d)) continue;
+      const nome = nomeCompleto(n); if (!nome || vistos.has(nome)) continue;
+      let v = resolve(chave(d, 'V')), tipo = (chave(d, 'FT') || {}).v || '';
+      if (!tipo) { const P = chave(d, 'Parent'); if (P && objs[P.v]) tipo = (chave(objs[P.v].dict, 'FT') || {}).v || ''; }
+      if (!v) { const as = chave(d, 'AS'); if (as && as.tipo === 'nome') v = as; }
+      if (v && v.tipo === 'arr') v = { tipo: 'str', v: v.v.map(x => (resolve(x) || {}).v || '').join(', ') };
+      if (v && objs[n] && v.tipo === '?') v = null;
+      const val = !v ? '' : v.tipo === 'nome' ? (/^(Off|No|Não|Nao|0|False)$/i.test(v.v) ? '' : 'Sim') : String(v.v);
+      vistos.add(nome); campos.push({ n: nome, v: val.replace(/\r\n?/g, '\n').trim(), tipo });
+    }
+    return { estado, campos, criptografado };
+  }
+  window.FichaPDF = { montar, baixar, ler };
 })();
