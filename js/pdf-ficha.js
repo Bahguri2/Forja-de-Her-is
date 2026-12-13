@@ -206,7 +206,7 @@
     P.campo('habilidades', colD, yd, wD, Math.max(120, hRest), d.habilidades, { multi: true, size: 7.2 }); P.rect(colD, yd, wD, Math.max(120, hRest), { lw: .5, stroke: LINHA });
     yd += Math.max(120, hRest) + 10;
     titSec(colD, yd, wD, 'Condições e efeitos ativos'); yd += 6;
-    P.campo('condicoes', colD, yd, wD, Math.max(30, H - M - 10 - yd), '', { multi: true, size: 8 }); P.rect(colD, yd, wD, Math.max(30, H - M - 10 - yd), { lw: .5, stroke: LINHA });
+    P.campo('condicoes', colD, yd, wD, Math.max(30, H - M - 10 - yd), d.condicoes || '', { multi: true, size: 7.2 }); P.rect(colD, yd, wD, Math.max(30, H - M - 10 - yd), { lw: .5, stroke: LINHA });
 
     // ================= página 2
     P.pagina(); cab(2);
@@ -221,9 +221,33 @@
     y += 36;
     P.campo('magias', M, y, L, 130, d.magias, { multi: true, size: 7.4 }); P.rect(M, y, L, 130, { lw: .5, stroke: LINHA });
     y += 142;
-    titSec(M, y, L * .62, 'Inventário'); titSec(M + L * .65, y, L * .35, 'Dinheiro e histórico'); y += 6;
-    const hInv = H - M - 10 - y;
-    P.campo('inventario', M, y, L * .62, hInv, d.inventario, { multi: true, size: 7.4 }); P.rect(M, y, L * .62, hInv, { lw: .5, stroke: LINHA });
+    titSec(M, y, L * .62, 'Equipamento'); titSec(M + L * .65, y, L * .35, 'Dinheiro e histórico'); y += 8;
+    const wl = L * .62, yTopo = y, fim = H - M - 10;
+    // proteção: armadura e escudo com bônus já somados (melhorias, material, ajustes)
+    const prot = d.protecao || [];
+    [['armadura_item', 'Armadura', prot[0]], ['escudo_item', 'Escudo', prot[1]]].forEach(([k, l, v]) => { campo(k, M, y, wl, 11, v || '', l, { size: 7 }); y += 20; });
+    y += 4;
+    // itens com efeitos: uma linha por item (nome | efeito), o que sobrar vai para "outros itens"
+    const itens = d.itens || [];
+    const hFx = 46, hOutros = 40, linhaH = 11.6;
+    const nLin = Math.max(6, Math.floor((fim - y - 10 - hFx - 14 - hOutros - 10) / linhaH));
+    rot(M + 2, y + 5, 'Item'); rot(M + wl * .42 + 2, y + 5, 'Efeito (ativo) / anotação'); y += 8;
+    for (let i = 0; i < nLin; i++) {
+      const it = itens[i] || {};
+      if (i % 2 === 0) P.rect(M, y, wl, linhaH, { fill: '0.96 0.95 0.93', noStroke: true });
+      P.campo(`item${i + 1}_nome`, M + 2, y + .8, wl * .42 - 5, linhaH - 1.6, it.n || '', { size: 7 });
+      P.campo(`item${i + 1}_efeito`, M + wl * .42 + 2, y + .8, wl * .58 - 4, linhaH - 1.6, it.fx || '', { size: 6.6 });
+      y += linhaH;
+    }
+    P.linha(M, y, M + wl, y, { lw: .5, stroke: LINHA });
+    y += 10;
+    rot(M, y - 2, 'Efeitos ativos somados · redução de dano · imunidades');
+    P.campo('efeitos_ativos', M, y, wl, hFx, d.efeitosTxt || '', { multi: true, size: 7 }); P.rect(M, y, wl, hFx, { lw: .5, stroke: LINHA });
+    y += hFx + 10;
+    rot(M, y - 2, 'Outros itens e anotações de inventário');
+    const sobra = itens.slice(nLin).map(it => it.n + (it.fx ? ' — ' + it.fx : '')).join('\n');
+    P.campo('inventario', M, y, wl, fim - y, [sobra, d.inventario].filter(Boolean).join('\n'), { multi: true, size: 7.2 }); P.rect(M, y, wl, fim - y, { lw: .5, stroke: LINHA });
+    y = yTopo - 2;
     const xr = M + L * .65, wr = L * .35;
     quadro('tibares', xr, y, wr / 2 - 3, 30, d.tibares, 'Tibares (T$)', { size: 11 });
     quadro('xp', xr + wr / 2 + 3, y, wr / 2 - 3, 30, '', 'Experiência', { size: 11 });

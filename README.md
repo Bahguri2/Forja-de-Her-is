@@ -10,9 +10,13 @@ Builder de fichas de personagem para **Tormenta20**, feito por fã. Roda no nave
 - **Equipamento**: melhorias, materiais especiais e encantos, com o efeito nos cálculos.
 - **Ataques**: soma dados e bônus das habilidades automaticamente (Ataque Furtivo, Fúria, Golpe Divino, passos de dano, tamanho…), com dano médio, mínimo e máximo, e monta a sequência do turno (Golpe Relâmpago, Trocação, Estilo de Duas Armas…) com o custo em PM de cada golpe.
 - **Magias de poderes e itens** para qualquer classe, e **armadura editável** (bônus extras e penalidade), com itens mágicos de Defesa somados sozinhos.
-- **Ficha** pronta na tela, para imprimir ou baixar em **PDF editável com cálculos automáticos**: mudou o nível, um atributo ou o treino de uma perícia, e os totais, PV, PM, Defesa e ataques se refazem (Acrobat Reader, Foxit ou Firefox).
+- **Ficha** pronta na tela (com equipamento e efeitos de cada item), para imprimir sem cortes entre páginas ou baixar em **PDF editável com cálculos automáticos**: mudou o nível, um atributo ou o treino de uma perícia, e os totais, PV, PM, Defesa e ataques se refazem (Acrobat Reader, Foxit ou Firefox).
 - **Origem** com lista, filtro por livro e painel de itens, perícias e benefícios; **ícones** próprios em etapas, classes, perícias e atributos, e um brasão com símbolo para cada raça.
 - **Multiclasse**, distinções e encantos avançados.
+- **Efeitos de itens, comidas e poções**: o bônus fixo entra sozinho na conta (Hidromel uivante +2 de dano, Rondel +1 de Defesa, Condecoração militar com PV temporários…). Cada item tem botão de ativar e de ajustar, e dá para criar efeitos manuais (bênçãos, magias, condições).
+- **Resistências e imunidades**: redução de dano por tipo, imunidades e bônus em resistências vindos da raça, dos poderes, do Adamante, dos itens e dos efeitos ativos, na tela, na ficha e no PDF.
+- **Devoto fundamentalista** explicado em cartões, com o dogma de cada divindade por classe e o aviso de armas fora do dogma.
+- Ícones desenhados em CSS (nada de emoji, igual no iPhone e no computador) e paleta em tons de vermelho que separam o principal do secundário.
 - Fichas ficam salvas no próprio navegador. **Importar ficha** aceita o .json e o PDF do próprio site (volta completa) e **PDFs editáveis de outras fichas de Tormenta20**: o site lê os campos, sugere onde cada um entra e você confere antes de importar.
 
 `forja-de-herois.html` é a versão em arquivo único, para abrir sem internet.
