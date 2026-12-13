@@ -27,14 +27,14 @@
   --rubro-escuro: #9b0e08;
   --rubro-suave: rgba(212, 24, 15, .08);
   --sobre-rubro: #fff;
-  /* escala de vermelhos: do mais pesado (principal) ao mais leve (apoio) */
-  --r-profundo: #4f0804;      /* fundo do que está escolhido */
-  --r-enfase: #8a0c06;        /* títulos de painel, texto de destaque */
-  --r-principal-hover: #a80f08;
-  --r-secundario: #e0473e;    /* ícones, marcadores, detalhes */
-  --r-linha: #efb1ab;         /* sublinhados e bordas de apoio */
-  --r-tenue: #f9e3e1;         /* fundo de etiquetas e chips */
-  --r-sobre-profundo: #fff4f3;
+  /* apelidos usados pelo painel de fundamentalista (paleta original) */
+  --r-profundo: var(--tinta);
+  --r-enfase: var(--rubro);
+  --r-principal-hover: var(--rubro-escuro);
+  --r-secundario: var(--rubro);
+  --r-linha: var(--linha-suave);
+  --r-tenue: var(--rubro-suave);
+  --r-sobre-profundo: var(--bg);
   --ok: #2e7a4b;
   --aviso: #a8670a;
   --aviso-bg: rgba(200, 130, 10, .12);
@@ -56,13 +56,6 @@
   --rubro-escuro: #c41a10;
   --rubro-suave: rgba(255, 46, 31, .12);
   --sobre-rubro: #120000;
-  --r-profundo: #3d0805;
-  --r-enfase: #ff7f74;
-  --r-principal-hover: #ff5446;
-  --r-secundario: #d9392f;
-  --r-linha: #6b1d17;
-  --r-tenue: #2b100e;
-  --r-sobre-profundo: #ffe6e3;
   --ok: #6fbf8c;
   --aviso: #f0b13a;
   --aviso-bg: rgba(240, 177, 58, .12);
@@ -1161,39 +1154,6 @@ input.aj { text-align: center; }
 .i-av { color: var(--aviso); } .i-ok { color: var(--ok); } .i-no { color: var(--rubro); }
 .tag .ic, .req .ic, .fora .ic, .fora-mini .ic { color: inherit; }
 
-/* ---------------------------------------------------------------- hierarquia em vermelho
-   principal (ação, etapa atual, escolhido) = vermelho cheio ou profundo;
-   apoio (títulos de painel, chips, sublinhados) = vermelhos mais claros */
-.btn:hover { background: var(--r-principal-hover); border-color: var(--r-principal-hover); color: var(--sobre-rubro); }
-.btn:active { background: var(--r-enfase); border-color: var(--r-enfase); }
-.btn.sec { color: var(--r-enfase); }
-.btn.sec::before, .btn.sec::after { color: var(--r-linha); }
-.btn.sec:hover { color: var(--rubro); }
-label.btn { color: var(--sobre-rubro); }
-.faixa { color: var(--r-enfase); border-top-color: var(--r-enfase); }
-.faixa .muted { color: var(--cinza); }
-.etapa:hover { color: var(--r-enfase); }
-.etapa.ativa { border-bottom-width: 3px; }
-.etapa .st { background: var(--r-secundario); }
-.progresso { background: var(--r-tenue); }
-.progresso span { background: linear-gradient(90deg, var(--r-enfase), var(--rubro)); }
-.regua span:nth-child(2) { color: var(--r-enfase); }
-.cartao.sel { background: var(--r-profundo); color: var(--r-sobre-profundo); box-shadow: inset 0 0 0 1px var(--rubro); }
-.cartao.sel .s, .cartao.sel .fonte { color: color-mix(in srgb, var(--r-sobre-profundo) 75%, transparent); }
-.cartao.sel .s.per-nm, .cartao.sel .cartao-ico { color: var(--r-sobre-profundo); }
-.cartao.sel .info { color: var(--r-sobre-profundo); border-color: color-mix(in srgb, var(--r-sobre-profundo) 45%, transparent); }
-.cartao:not(.sel):not(.bloq):hover { box-shadow: inset 3px 0 0 var(--r-secundario); }
-.deflink { background-image: linear-gradient(var(--r-linha), var(--r-linha)); background-size: 100% 1.5px; }
-.deflink:hover { background-image: linear-gradient(var(--rubro), var(--rubro)); }
-.fx-c { background: var(--r-tenue); color: var(--r-enfase); }
-.fx-c.imune { background: var(--r-profundo); color: var(--r-sobre-profundo); }
-.chip-f.on { background: var(--r-profundo); border-color: var(--r-profundo); color: var(--r-sobre-profundo); }
-.chip-add { background: var(--r-tenue); border-color: var(--r-linha); }
-.chip-add:hover { background: var(--rubro); border-color: var(--rubro); }
-.atalho:hover, .atalho.ativa { color: var(--rubro); }
-.atalho::before, .atalho::after { color: var(--r-linha); }
-.dica-btn:hover, .info:hover, .info:focus { border-color: var(--r-secundario); color: var(--r-enfase); }
-.sup-r.ativo { color: var(--r-enfase); }
 /* devoto fundamentalista */
 .fund-topo { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.2rem; margin-bottom: .9rem; }
 .fund-tg { font-size: .72rem; }
@@ -1233,17 +1193,6 @@ label.btn { color: var(--sobre-rubro); }
   .barra-nav .btn { padding: .75rem .7rem; letter-spacing: .08em; white-space: normal; text-align: center; line-height: 1.2; }
   .barra-nav .btn.sec { padding-left: .2rem; padding-right: .2rem; }
 }
-/* seleções em vermelho profundo (antes pretas ou verdes) */
-.ini-pat button.sel { background: var(--r-profundo); color: var(--r-sobre-profundo); border-color: var(--r-profundo); }
-.ini-niveis button.sel { background: var(--rubro); }
-.ini-cartao { background: var(--r-profundo); color: var(--r-sobre-profundo); }
-.mc-tag.principal { background: var(--r-profundo); color: var(--r-sobre-profundo); border-color: var(--r-profundo); }
-.res-atk { background: var(--r-profundo); color: var(--r-sobre-profundo); }
-.og-op.on { border-color: var(--rubro); box-shadow: inset 0 0 0 1px var(--rubro); background: var(--r-tenue); }
-.og-op.on .og-op-ico { background: var(--rubro); color: var(--sobre-rubro); }
-.opt.on { border-color: var(--rubro); background: var(--r-tenue); }
-.cp-cats button.sel { color: var(--r-enfase); }
-.ini-pat button.sel small, .ini-pat button.sel span { color: color-mix(in srgb, var(--r-sobre-profundo) 75%, transparent); }
 @media (max-width: 640px) { .nomeatk, .faixa .nomeatk { font-size: 1.05rem; min-width: 0; width: 100%; } }
 .faixa:has(.nomeatk)::after { display: none; } .faixa:has(.nomeatk) .x { margin-left: auto; }
 

@@ -16,7 +16,7 @@ Builder de fichas de personagem para **Tormenta20**, feito por fã. Roda no nave
 - **Efeitos de itens, comidas e poções**: o bônus fixo entra sozinho na conta (Hidromel uivante +2 de dano, Rondel +1 de Defesa, Condecoração militar com PV temporários…). Cada item tem botão de ativar e de ajustar, e dá para criar efeitos manuais (bênçãos, magias, condições).
 - **Resistências e imunidades**: redução de dano por tipo, imunidades e bônus em resistências vindos da raça, dos poderes, do Adamante, dos itens e dos efeitos ativos, na tela, na ficha e no PDF.
 - **Devoto fundamentalista** explicado em cartões, com o dogma de cada divindade por classe e o aviso de armas fora do dogma.
-- Ícones desenhados em CSS (nada de emoji, igual no iPhone e no computador) e paleta em tons de vermelho que separam o principal do secundário.
+- Ícones desenhados em CSS (nada de emoji, igual no iPhone e no computador).
 - Fichas ficam salvas no próprio navegador. **Importar ficha** aceita o .json e o PDF do próprio site (volta completa) e **PDFs editáveis de outras fichas de Tormenta20**: o site lê os campos, sugere onde cada um entra e você confere antes de importar.
 
 `forja-de-herois.html` é a versão em arquivo único, para abrir sem internet.
