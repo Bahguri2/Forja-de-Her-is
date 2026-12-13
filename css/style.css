@@ -118,7 +118,7 @@ h4 { font-family: var(--texto); font-weight: 700; font-size: .72rem; text-transf
 .etapa:hover { color: var(--tinta); }
 .etapa.ativa { color: var(--rubro); border-bottom-color: var(--rubro); }
 .etapa.ativa .num { color: var(--rubro); }
-.etapa.st-na .nm { color: var(--cinza); text-decoration: line-through; text-decoration-thickness: 1px; }
+.etapa.st-na .nm { color: var(--cinza); }
 .progresso { height: 2px; background: transparent; }
 .progresso span { display: block; height: 100%; width: var(--p); background: var(--rubro); transition: width .4s; }
 
@@ -1002,3 +1002,22 @@ input.aj { text-align: center; }
 .ha-edit input, .ha-edit select { width: 100%; padding: .32rem .45rem; font-size: .85rem; text-transform: none; letter-spacing: 0; }
 .ha-edit .ha-nota-in { grid-column: span 2; }
 @media (max-width: 640px) { .ha-acoes { margin-left: 0; width: 100%; } .atk-seq li { min-width: 45%; } }
+/* ajustes de armadura e itens mágicos com Defesa */
+.aj-arm { margin-top: .4rem; }
+.aj-grade { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem .8rem; }
+.aj-grade label { display: flex; flex-direction: column; gap: .25rem; margin: 0; font-size: .68rem; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--cinza); }
+.aj-grade label small { text-transform: none; letter-spacing: 0; font-weight: 400; }
+.aj-grade .aj-nota { grid-column: 1 / -1; }
+.aj-grade input { text-transform: none; letter-spacing: 0; }
+.inv-def { display: inline-flex; align-items: center; gap: .3rem; margin: 0; width: 7.2rem; justify-content: center; font-size: .62rem; font-weight: 800; color: var(--cinza); text-transform: uppercase; letter-spacing: .08em; }
+.inv-def input { width: 3.2rem; padding: .3rem; text-align: center; font-weight: 700; }
+/* magias de outras fontes */
+.mag-aviso { margin: 0 0 1rem; padding: .7rem .9rem; border-left: 3px solid var(--rubro); background: var(--papel-2); font-size: .88rem; }
+.mag-ex { list-style: none; margin: .8rem 0 0; padding: 0; border-top: 1px solid var(--linha-suave); }
+.mag-ex li { display: grid; grid-template-columns: 1fr 8rem 14rem auto; gap: .7rem; align-items: center; padding: .6rem .2rem; border-bottom: 1px solid var(--linha-suave); }
+.me-nm { display: flex; flex-direction: column; gap: .15rem; min-width: 0; }
+.me-nm small { font-size: .76rem; color: var(--tinta-2); }
+.mag-ex select, .mag-ex input { padding: .3rem .45rem; font-size: .84rem; }
+@media (max-width: 640px) { .mag-ex li { grid-template-columns: 1fr 1fr; } .mag-ex .me-nm { grid-column: 1 / -1; } .aj-grade { grid-template-columns: 1fr; } }
+.me-nm .tag, .me-nm b { align-self: flex-start; }
+.aj-grade .stp { width: max-content; }

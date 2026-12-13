@@ -187,8 +187,8 @@
     base: { FOR: 0, DES: 0, CON: 0, INT: 0, SAB: 0, CAR: 0 },
     per: { fixo: {}, classe: [], int: [], raca: [], origem: [], extra: [] },
     slots: {}, // chave -> {n, attr?}
-    magias: [], magiasManuais: [],
-    equip: { armas: [], armadura: '', escudo: '', itens: [], magicos: [], tibares: 0, sup: { armas: [], armadura: null, escudo: null } },
+    magias: [], magiasManuais: [], magiasExtra: [],
+    equip: { armas: [], armadura: '', escudo: '', itens: [], magicos: [], tibares: 0, sup: { armas: [], armadura: null, escudo: null }, ajArm: {}, defMag: {} },
     idade: 'Jovem', complicacoes: [], complIdade: [], objetivo: { tipo: '', alvo: '' }, papel: '',
     ajustes: { pv: 0, pm: 0, def: 0, desl: 0, attr: {}, per: {} },
     extras: [], // habilidades / poderes personalizados {n, d}
@@ -454,12 +454,24 @@
   const defArmas = () => S.equip.armas.reduce((t, n, i) => t + efeitoSup('arma', ARMAS.find(a => a.n === n), ((S.equip.sup || {}).armas || [])[i]).defGlobal, 0);
   const itemArmadura = () => ARMADURAS.find(a => a.n === S.equip.armadura);
   const itemEscudo = () => ARMADURAS.find(a => a.n === S.equip.escudo);
-  function penalidadeArmadura() { return [[itemArmadura(), efArmadura()], [itemEscudo(), efEscudo()]].reduce((s, [a, e]) => s + (a ? Math.min(0, num(a.pen) - e.pen) : 0), 0); }
+  // ajustes manuais da armadura/escudo (melhorias, materiais ou itens combinados com o mestre)
+  const ajItem = kind => ((S.equip.ajArm || {})[kind]) || {};
+  // itens mágicos que dão Defesa: lê o texto ("recebe +2 de Defesa"); o valor pode ser corrigido na lista
+  function defMagicoTexto(n) {
+    const x = MAGICOS.find(y => y.n === n); if (!x) return 0;
+    const fr = (String(x.d || '').match(/[^.]*(?:recebe|fornece) \+(\d+) (?:na|de) Defesa[^.]*\./) || [])[0];
+    if (!fr || /\b(quando|se |enquanto|contra|devoto|durante|por 1 rodada)/i.test(fr)) return 0;
+    if (/não com armaduras/i.test(fr) && itemArmadura()) return 0; // braceletes: não acumulam com armadura
+    return +fr.match(/\+(\d+) (?:na|de) Defesa/)[1];
+  }
+  const defMagico = n => { const v = (S.equip.defMag || {})[n]; return v === undefined || v === '' ? defMagicoTexto(n) : +v || 0; };
+  const defItensMagicos = () => S.equip.magicos.reduce((t, n) => t + defMagico(n), 0);
+  function penalidadeArmadura() { return [[itemArmadura(), efArmadura(), 'armadura'], [itemEscudo(), efEscudo(), 'escudo']].reduce((s, [a, e, k]) => s + (a ? Math.min(0, num(a.pen) - e.pen + (+ajItem(k).pen || 0)) : 0), 0); }
   function defesa() {
     const at = atributos(), a = itemArmadura(), e = itemEscudo(), r = raca() || {};
     const pesada = a && a.cat === 'Armaduras Pesadas';
     const ea = efArmadura(), ee = efEscudo();
-    return 10 + (pesada ? Math.min(Math.max(at.DES, 0), ea.desMax) : at.DES) + (a ? num(a.def) + ea.def + ea.defGlobal : 0) + (e ? num(e.def) + ee.def + ee.defGlobal : 0) + defArmas() + (r.defBonus || 0) + (faixa().def || 0) + complMods().def + (opc('defesaEpica') ? Math.floor(S.nivel / 2) : 0) + ajuste('def');
+    return 10 + (pesada ? Math.min(Math.max(at.DES, 0), ea.desMax) : at.DES) + (a ? num(a.def) + ea.def + ea.defGlobal + (+ajItem('armadura').def || 0) : 0) + (e ? num(e.def) + ee.def + ee.defGlobal + (+ajItem('escudo').def || 0) : 0) + defArmas() + defItensMagicos() + (r.defBonus || 0) + (faixa().def || 0) + complMods().def + (opc('defesaEpica') ? Math.floor(S.nivel / 2) : 0) + ajuste('def');
   }
   function deslocamento() {
     const r = raca();
@@ -865,7 +877,7 @@
       case 'pericias': return c ? (pendPericias() ? 'pend' : 'ok') : '';
       case 'distincao': { if (!S.distincao) return ''; const d = L.distinctions.find(x => x.n === S.distincao); return d && !avaliaPre(d.req, S.nivel).ok ? 'pend' : 'ok'; }
       case 'poderes': return c ? (slotsPendentes() ? 'pend' : 'ok') : '';
-      case 'magias': return classeMag() ? (S.magias.length + S.magiasManuais.length >= magiasConhecidas() ? 'ok' : 'pend') : 'na';
+      case 'magias': return classeMag() ? (S.magias.length + S.magiasManuais.length >= magiasConhecidas() ? 'ok' : 'pend') : (S.magiasExtra || []).length ? 'ok' : 'na';
       case 'equipamento': return S.equip.armas.length || S.equip.armadura || S.equip.itens.length ? 'ok' : '';
       case 'ataques': return S.ataques.length ? 'ok' : '';
       default: return '';
@@ -1068,7 +1080,7 @@
       if (trein.length) rel.ok.push(`Perícias treinadas: ${trein.length}` + (extra.length ? ` (${extra.length} como treino extra ⚠: ${extra.join(', ')})` : ''));
       // magias
       val('magias').forEach(v => impLinhas(v).forEach(l => {
-        const sp = impAcha(SPELLS, l.split(/[—–:(]/)[0]); if (sp) { if (!S.magias.includes(sp.n)) S.magias.push(sp.n); }
+        const sp = impAcha(SPELLS, l.split(/[—–:(]/)[0]); if (sp && !classeMag()) { S.magiasExtra = S.magiasExtra || []; if (!S.magiasExtra.some(x => x.n === sp.n)) S.magiasExtra.push({ n: sp.n, o: 'Outro', d: '' }); } else if (sp) { if (!S.magias.includes(sp.n)) S.magias.push(sp.n); }
         else if (l.length < 60) S.magiasManuais.push({ n: l, c: +(l.match(/(\d)\s*º/) || [0, 1])[1] });
       }));
       if (S.magias.length + S.magiasManuais.length) rel.ok.push(`Magias: ${S.magias.length} reconhecida(s)${S.magiasManuais.length ? `, ${S.magiasManuais.length} manual(is)` : ''}`);
@@ -1762,7 +1774,7 @@
   // ------------------------------------------------------------------ 8. magias
   function rMagias(m) {
     const c = classeMag(), c0 = classe();
-    if (!c) { m.innerHTML = `<h2>Magias</h2><div class="painel">${c0 ? esc(nomeClasses()) + ' não lança magias por classe.' : 'Escolha uma classe primeiro.'} Magias de raça/poder aparecem na ficha pelos poderes escolhidos.</div>`; return; }
+    if (!c) { m.innerHTML = `<h2>Magias</h2><p class="mag-aviso">${c0 ? esc(nomeClasses()) + ' não lança magias por classe' : 'Sem classe conjuradora'}, mas você pode registrar magias que vêm de poderes, itens, raça ou do mestre.</p>${painelMagiasExtra()}`; ligaMagiasExtra(m); return; }
     const cm = circuloMax(), total = S.magias.length + S.magiasManuais.length, lim = magiasConhecidas();
     const at = atributos(), key = c.key || (c.magic.tipo === 'Divina' ? 'SAB' : 'INT');
     const tipoOk = s => s.tipo === 'Universal' || classesMagicas().some(o => /Universal|ambas/i.test(o.c.magic.tipo) || (o.c.magic.tipo.startsWith('Arcana') ? s.tipo === 'Arcana' : s.tipo === 'Divina'));
@@ -1787,6 +1799,31 @@
     });
     m.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => set(() => { S.magias = S.magias.filter(x => x !== b.dataset.rm); }));
     m.querySelectorAll('[data-rmm]').forEach(b => b.onclick = () => set(() => { S.magiasManuais.splice(+b.dataset.rmm, 1); }));
+    m.insertAdjacentHTML('beforeend', painelMagiasExtra()); ligaMagiasExtra(m);
+  }
+  // magias de poderes, itens, raça ou do mestre: qualquer classe pode ter, não contam no limite de magias conhecidas
+  const ORIGEM_MAG = ['Poder', 'Item', 'Raça', 'Origem', 'Mestre', 'Outro'];
+  function painelMagiasExtra() {
+    const ex = S.magiasExtra = S.magiasExtra || [];
+    return `<div class="painel"><div class="faixa">Magias de poderes, itens e outras fontes (${ex.length})</div>
+      <p class="pequeno muted">Para magias que não vêm da classe: poderes (como Magia Suspensa ou Arcano de Batalha), itens, raça ou combinadas com o mestre. Qualquer classe pode adicionar, de qualquer círculo, e elas não contam no limite de magias conhecidas.</p>
+      <div id="cMagEx"></div>
+      ${ex.length ? `<ul class="mag-ex">${ex.map((x, i) => { const sp = SPELLS.find(y => y.n === x.n); return `<li><div class="me-nm"><b>${sp ? defLink('magia', sp.n) : esc(x.n)}</b>${sp ? ` <span class="tag">${esc(sp.tipo)} ${sp.c} · ${esc(sp.esc)}</span>` : ' <span class="tag">manual</span>'}<small>${esc(sp ? (sp.resumo || sp.d.slice(0, 130) + (sp.d.length > 130 ? '…' : '')) : '')}</small>${sp ? `<small class="muted">${esc([sp.exe, sp.alc, sp.dur].filter(Boolean).join(' · '))}</small>` : ''}</div>
+        <select data-mexo="${i}" aria-label="De onde vem">${ORIGEM_MAG.map(o => `<option ${x.o === o ? 'selected' : ''}>${o}</option>`).join('')}</select>
+        <input data-mexd="${i}" value="${esc(x.d || '')}" placeholder="qual poder/item? custo, CD…">
+        <button class="x" data-mexrm="${i}" aria-label="Remover">✕</button></li>`; }).join('')}</ul>` : ''}</div>`;
+  }
+  function ligaMagiasExtra(m) {
+    const el = m.querySelector('#cMagEx'); if (!el) return;
+    combo(el, {
+      placeholder: 'Adicionar magia (ex.: Invisibilidade, Visão Mística, Arma Mágica)…',
+      itens: q => SPELLS.filter(sp => on(sp.src) && filtro(q, sp.n, sp.esc, sp.d, sp.tipo)).map(sp => { const ja = S.magiasExtra.some(x => x.n === sp.n); return { n: sp.n, ref: ['magia', sp.n], bloq: ja, html: `<div class="nm">${esc(sp.n)} <span class="tag">${esc(sp.tipo)} ${sp.c} · ${esc(sp.esc)}</span>${fonteTag(sp.src)}</div>${ja ? '<div class="req">já adicionada</div>' : ''}<div class="ds">${esc(sp.resumo || sp.d.slice(0, 150))}</div>` }; }),
+      livre: t => t,
+      aoEscolher: v => set(() => { if (!S.magiasExtra.some(x => x.n === v)) S.magiasExtra.push({ n: v, o: 'Poder', d: '' }); })
+    });
+    m.querySelectorAll('[data-mexo]').forEach(e => e.onchange = () => set(() => { S.magiasExtra[+e.dataset.mexo].o = e.value; }));
+    m.querySelectorAll('[data-mexd]').forEach(e => e.onchange = () => set(() => { S.magiasExtra[+e.dataset.mexd].d = e.value; }));
+    m.querySelectorAll('[data-mexrm]').forEach(b => b.onclick = () => set(() => { S.magiasExtra.splice(+b.dataset.mexrm, 1); }));
   }
 
   // ------------------------------------------------------------------ 9. equipamento
@@ -1847,14 +1884,21 @@
     const at = atributos();
     const arm = itemArmadura(), esc2 = itemEscudo(), p = proficiencias();
     const cartaoArm = (a, kind) => `<div class="item-card"><div class="item-top"><span class="nm">${defLink('armadura', a.n, nomeSup(a.n, (S.equip.sup || {})[kind], kind))}</span> ${a.src !== 'T20' ? fonteTag(a.src) : ''} <button class="x" id="${kind === 'armadura' ? 'xArm' : 'xEsc'}" aria-label="Remover">✕</button></div>
-      ${chips([['Defesa', esc(a.def)], ['Penalidade', esc(a.pen)], ['Preço', esc(a.pr)], kind === 'armadura' ? ['Tipo', esc(a.cat.replace('Armaduras ', ''))] : null])}
+      ${(() => { const e = kind === 'armadura' ? efArmadura() : efEscudo(), aj = ajItem(kind); const dTot = num(a.def) + e.def + (+aj.def || 0), pTot = Math.min(0, num(a.pen) - e.pen + (+aj.pen || 0));
+        return chips([['Defesa', sinal(dTot) + (dTot !== num(a.def) ? ` <small class="muted">(base ${esc(a.def)})</small>` : '')], ['Penalidade', (pTot ? sinal(pTot) : '0') + (pTot !== num(a.pen) ? ` <small class="muted">(base ${esc(a.pen)})</small>` : '')], ['Preço', esc(a.pr)], kind === 'armadura' ? ['Tipo', esc(a.cat.replace('Armaduras ', ''))] : null]); })()}
       ${(kind === 'armadura' ? a.cat === 'Armaduras Pesadas' && !p.has('pesadas') : !p.has('escudos')) ? `<div class="pequeno fora-txt">Sem proficiência ${kind === 'armadura' ? 'em armaduras pesadas' : 'em escudos'}.</div>` : ''}
-      ${supEditor(kind, null, a)}</div>`;
+      ${supEditor(kind, null, a)}
+      <details class="sup-ed aj-arm" ${ajItem(kind).def || ajItem(kind).pen || ajItem(kind).nota ? 'open' : ''}><summary><span class="sup-t">✎ Editar características</span><span class="sup-r ${ajItem(kind).def || ajItem(kind).pen ? 'ativo' : ''}">${ajItem(kind).def || ajItem(kind).pen ? [ajItem(kind).def ? 'Defesa ' + sinal(+ajItem(kind).def) : '', ajItem(kind).pen ? 'penalidade ' + sinal(+ajItem(kind).pen) : ''].filter(Boolean).join(' · ') : 'bônus extras, material ou item combinado com o mestre'}</span></summary>
+        <div class="sup-c aj-grade">
+          <label>Bônus extra na Defesa<input type="number" data-ajarm="${kind}|def" value="${ajItem(kind).def || ''}" placeholder="0"></label>
+          <label>Ajuste da penalidade <small>(+1 reduz a penalidade em 1)</small><input type="number" data-ajarm="${kind}|pen" value="${ajItem(kind).pen || ''}" placeholder="0"></label>
+          <label class="aj-nota">Anotação<input data-ajarm="${kind}|nota" value="${esc(ajItem(kind).nota || '')}" placeholder="ex.: armadura de mitral do mestre, +1 de bênção…"></label>
+        </div></details></div>`;
     m.innerHTML = `<h2>Equipamento</h2>
       <div class="painel"><div class="faixa">Proteção</div><div class="grade g2">
         <div><label>Armadura</label>${arm ? cartaoArm(arm, 'armadura') : '<div id="cArm"></div>'}</div>
         <div><label>Escudo</label>${esc2 ? cartaoArm(esc2, 'escudo') : '<div id="cEsc"></div>'}</div>
-      </div>${chips([['Defesa total', defesa()], ['Penalidade de armadura', penalidadeArmadura()]])}</div>
+      </div>${chips([['Defesa total', defesa()], ['Penalidade de armadura', penalidadeArmadura()], defItensMagicos() ? ['Itens mágicos', sinal(defItensMagicos()) + ' na Defesa'] : null])}</div>
       <div class="painel"><div class="faixa">Armas</div><div id="cArma"></div>
         <div class="itens-lista">${S.equip.armas.map((n, i) => { const w = ARMAS.find(a => a.n === n); if (!w) return ''; const k = calcAtaque(NOVO_ATAQUE(n));
           return `<div class="item-card"><div class="item-top"><span class="nm">${defLink('arma', w.n, nomeSup(w.n, ((S.equip.sup || {}).armas || [])[i]))}</span> <span class="tag">${esc(w.prof)}</span>${w.src !== 'T20' ? fonteTag(w.src) : ''} <button class="x" data-rma="${i}" aria-label="Remover">✕</button></div>
@@ -1864,7 +1908,7 @@
       <div class="painel"><div class="faixa">Itens gerais e mágicos</div><div class="grade g2"><div><label>Itens gerais</label><div id="cItem"></div></div><div><label>Itens mágicos, poções, acessórios e artefatos</label><div id="cMag2"></div></div></div>
         ${S.equip.itens.length || S.equip.magicos.length ? `<ul class="inv-lista">
         ${S.equip.itens.map((it, i) => { const x = ITENS.find(y => y.n === it.n) || MUNICOES.find(y => y.n === it.n) || { n: it.n, pr: '—', src: '' }; return `<li><div class="inv-nm"><b>${x.src ? defLink('item', x.n) : esc(x.n)}</b><small>${esc(x.cat || 'item')}${x.esp ? ' · ' + esc(x.esp) + ' esp.' : ''}</small></div><input type="number" min="1" value="${it.q || 1}" data-q="${i}" aria-label="Quantidade"><span class="inv-pr">${esc(x.pr)}</span><button class="x" data-rmi="${i}" aria-label="Remover">✕</button></li>`; }).join('')}
-        ${S.equip.magicos.map((n, i) => { const x = MAGICOS.find(y => y.n === n) || { n, d: '' }; return `<li class="inv-mag"><div class="inv-nm"><b>${x.src ? defLink('magico', x.n) : esc(x.n)}</b><small>${esc(x.tipo || 'mágico')}${x.god ? ' · ' + esc(x.god) : ''}</small>${x.god && S.divindade !== x.god ? `<small class="aviso-txt">Efeitos plenos apenas para devotos de ${esc(x.god)}.</small>` : ''}</div><span class="inv-q">1</span><span class="inv-pr">${esc(x.pr || '—')}</span><button class="x" data-rmg="${i}" aria-label="Remover">✕</button></li>`; }).join('')}
+        ${S.equip.magicos.map((n, i) => { const x = MAGICOS.find(y => y.n === n) || { n, d: '' }; return `<li class="inv-mag"><div class="inv-nm"><b>${x.src ? defLink('magico', x.n) : esc(x.n)}</b><small>${esc(x.tipo || 'mágico')}${x.god ? ' · ' + esc(x.god) : ''}</small>${x.god && S.divindade !== x.god ? `<small class="aviso-txt">Efeitos plenos apenas para devotos de ${esc(x.god)}.</small>` : ''}</div><label class="inv-def" title="Bônus que este item soma na Defesa (lido do texto quando possível)"><small>Def</small><input type="number" class="no-step" data-defmag="${esc(n)}" value="${defMagico(n) || ''}" placeholder="0"></label><span class="inv-pr">${esc(x.pr || '—')}</span><button class="x" data-rmg="${i}" aria-label="Remover">✕</button></li>`; }).join('')}
         </ul>` : '<p class="muted pequeno" style="margin-top:.6rem">Nenhum item ainda.</p>'}</div>
       <div class="painel"><div class="faixa">Carga e dinheiro</div>
         <div class="carga">
@@ -1887,6 +1931,8 @@
     m.querySelectorAll('[data-rmg]').forEach(b => b.onclick = () => set(() => S.equip.magicos.splice(+b.dataset.rmg, 1)));
     m.querySelectorAll('[data-q]').forEach(i => i.onchange = () => set(() => { S.equip.itens[+i.dataset.q].q = Math.max(1, +i.value || 1); }));
     m.querySelector('#fTib').onchange = e => set(() => { S.equip.tibares = +e.target.value || 0; });
+    m.querySelectorAll('[data-ajarm]').forEach(i => i.onchange = () => set(() => { const [k, f] = i.dataset.ajarm.split('|'); const o = (S.equip.ajArm = S.equip.ajArm || {})[k] = ajItem(k); o[f] = f === 'nota' ? i.value : (parseInt(i.value, 10) || 0); }));
+    m.querySelectorAll('[data-defmag]').forEach(i => i.onchange = () => set(() => { (S.equip.defMag = S.equip.defMag || {})[i.dataset.defmag] = i.value === '' ? '' : (parseInt(i.value, 10) || 0); }));
   }
 
   // ------------------------------------------------------------------ ataques
@@ -2135,6 +2181,7 @@
     S.extras.filter(x => x.n).forEach(x => out.push({ n: x.n, t: 'Personalizada', d: x.d, pm: x.pm }));
     S.magias.forEach(n => { const sp = SPELLS.find(x => x.n === n); out.push({ n, t: 'Magia', ref: ['magia', n], d: sp ? sp.d : '' }); });
     S.magiasManuais.forEach(x => out.push({ n: x.n, t: 'Magia', d: '' }));
+    (S.magiasExtra || []).forEach(x => { const sp = SPELLS.find(y => y.n === x.n); out.push({ n: x.n, t: 'Magia', ref: sp ? ['magia', x.n] : null, d: sp ? sp.d : x.d || '' }); });
     const seen = new Set(); return out.filter(x => { const k = x.t + x.n; if (seen.has(k)) return false; seen.add(k); return true; });
   }
   // habilidades da ficha que mexem em ataque/dano (preset automático ou bônus lido do texto)
@@ -2444,7 +2491,7 @@
     const sec = (t, corpo, cls) => `<section class="fx-sec ${cls || ''}"><h3 class="fx-t">${t}</h3>${corpo}</section>`;
     // defesa
     const arm = itemArmadura(), esc_ = itemEscudo(), pesada = arm && arm.cat === 'Armaduras Pesadas';
-    const dDes = pesada ? 0 : at.DES, dArm = arm ? num(arm.def) : 0, dEsc = esc_ ? num(esc_.def) : 0;
+    const dDes = pesada ? 0 : at.DES, dArm = arm ? num(arm.def) + efArmadura().def + (+ajItem('armadura').def || 0) : 0, dEsc = esc_ ? num(esc_.def) + efEscudo().def + (+ajItem('escudo').def || 0) : 0;
     const dOut = defesa() - 10 - dDes - dArm - dEsc - ajuste('def');
     // resistências
     const resist = n => { const p = pericia(n); return `<div class="fx-res">${quadro(n, sinal(p.total) + aviso('per', n))}${dec([[sinal(meio), '½ nív'], [sinal(at[p.a]), p.a], [p.tr ? sinal(tr) : '—', 'trein.'], [sinal(p.total - meio - at[p.a] - (p.tr ? tr : 0) - p.aj), 'outr.']])}</div>`; };
@@ -2452,7 +2499,7 @@
     const prof = proficiencias();
     const profs = [['Armas simples', true], ['Armas marciais', prof.has('marciais')], ['Armaduras leves', true], ['Armaduras pesadas', prof.has('pesadas')], ['Escudos', prof.has('escudos')], ['Armas exóticas / de fogo', slotsAtivos().some(s => s.n === 'Proficiência')]];
     const cMag = classeMag(), cdMagia = cMag ? 10 + meio + at[cMag.key || 'INT'] : null;
-    const listaMagias = [...S.magias.map(n => { const s = SPELLS.find(x => x.n === n); return s ? { c: s.c, h: defLink('magia', s.n) } : { c: 0, h: esc(n) }; }), ...S.magiasManuais.map(s => ({ c: s.c, h: esc(s.n) }))].sort((a, b) => a.c - b.c);
+    const listaMagias = [...S.magias.map(n => { const s = SPELLS.find(x => x.n === n); return s ? { c: s.c, h: defLink('magia', s.n) } : { c: 0, h: esc(n) }; }), ...S.magiasManuais.map(s => ({ c: s.c, h: esc(s.n) })), ...(S.magiasExtra || []).map(x => { const s = SPELLS.find(y => y.n === x.n); return { c: s ? s.c : 0, h: (s ? defLink('magia', s.n) : esc(x.n)), ex: x.o + (x.d ? ': ' + x.d : '') }; })].sort((a, b) => a.c - b.c);
     const prato = S.culinaria.prato && C4.culinaria.pratos.find(p => p.n === S.culinaria.prato);
     const V = S.vida;
     m.innerHTML = `<h2 class="no-print">Ficha</h2>
@@ -2524,7 +2571,7 @@
           </div>`).join('')}</div>` : '<p class="fx-nota">Nenhum ataque — adicione armas em Equipamento ou crie em Ataques.</p>')}
 
         ${cMag ? sec('Magias', `<div class="fx-magia">${quadro('CD de magia', cdMagia)}${quadro('Atributo-chave', esc(cMag.key || 'INT'))}${quadro('Círculo máx.', circuloMax() + 'º')}${quadro('Tipo', esc(classesMagicas().map(o => o.c.magic.tipo).join(' + ')))}</div>
-          <p class="fx-lista">${listaMagias.map(x => `${x.h} <small>${x.c}º</small>`).join(' · ') || '—'}</p>`) : ''}
+          <p class="fx-lista">${listaMagias.map(x => `${x.h} <small>${x.c}º${x.ex ? ' · ' + esc(x.ex) : ''}</small>`).join(' · ') || '—'}</p>`) : listaMagias.length ? sec('Magias', `<p class="fx-lista">${listaMagias.map(x => `${x.h} <small>${x.c ? x.c + 'º' : ''}${x.ex ? ' · ' + esc(x.ex) : ''}</small>`).join(' · ')}</p>`) : ''}
 
         <div class="fx-duas">
           ${sec('Poderes', `<ul class="fx-itens">${pods.map(s => { const p = POWERS.find(x => x.n === s.n && (!s.tipo || x.tipo === s.tipo)) || { d: '' }; const sl = sd.find(x => x.k === s.k); const fora = (p.n && sl && foraSlot(p, sl)) || (p.pre && !avaliaPre(p.pre, s.lvl).ok); return `<li><small>${s.lvl}º</small> <b>${p.n ? defLink('poder', s.n) : esc(s.n)}${s.attr ? ' (' + esc(s.attr) + ')' : ''}</b>${fora ? ' <span class="fora-mini" title="fora das regras">⚠</span>' : ''}<span class="fx-desc">${esc(p.d)}</span></li>`; }).join('') || '<li class="muted">—</li>'}
@@ -2569,8 +2616,8 @@
         habilidades: [...classesPersonagem().flatMap(({ c: cc, niv }) => linhasProgressao(cc).filter(x => x.n <= niv).map(x => (ehMulticlasse() ? cc.n + ' ' : '') + x.n + 'º: ' + x.txt)), r ? 'Raça: ' + r.feats.join(' · ') : '', o ? 'Origem: ' + o.ben + (o.core && S.origemBen.some(Boolean) ? ' (' + S.origemBen.filter(Boolean).join(', ') + ')' : '') : '', opc('idades') && f.efeitos.length ? 'Idade: ' + f.efeitos.join(' · ') : '', ...compl.map(n => 'Complicação: ' + n)].filter(Boolean).join('\n'),
         poderes: [...pods.map(s => { const p = POWERS.find(x => x.n === s.n && (!s.tipo || x.tipo === s.tipo)) || { d: '' }; const d = String(p.d || ''); return `${s.lvl}º ${s.n}${s.attr ? ' (' + s.attr + ')' : ''}: ${d.length > 230 ? d.slice(0, 227) + '…' : d}`; }), ...S.extras.filter(x => x.n).map(x => `★ ${x.n}${x.pm ? ' (' + x.pm + ' PM)' : ''}: ${x.d || ''}`)].join('\n'),
         cd: cdMagia == null ? '—' : cdMagia, attrChave: cMag ? (cMag.key || 'INT') : '—', circulo: cMag ? circuloMax() + 'º' : '—', tipoMagia: cMag ? classesMagicas().map(o => o.c.magic.tipo).join(' + ') : '—',
-        nMagias: S.magias.length + S.magiasManuais.length,
-        magias: listaMagias.map(x => { const n = txt(x.h); const s = SPELLS.find(y => y.n === n); return `${x.c}º ${n}${s && s.resumo ? ' — ' + s.resumo : ''}`; }).join('\n'),
+        nMagias: S.magias.length + S.magiasManuais.length + (S.magiasExtra || []).length,
+        magias: listaMagias.map(x => { const n = txt(x.h); const s = SPELLS.find(y => y.n === n); return `${x.c ? x.c + 'º ' : ''}${n}${x.ex ? ' [' + x.ex + ']' : ''}${s && s.resumo ? ' — ' + s.resumo : ''}`; }).join('\n'),
         inventario: [arm ? nomeSup(arm.n, S.equip.sup.armadura, 'armadura') : '', esc_ ? nomeSup(esc_.n, S.equip.sup.escudo, 'escudo') : '', ...S.equip.armas.map((n, i) => nomeSup(n, (S.equip.sup.armas || [])[i])), ...S.equip.itens.map(i => i.n + (i.q > 1 ? ' ×' + i.q : '')), ...S.equip.magicos, prato ? 'Prato especial: ' + prato.n : ''].filter(Boolean).join('\n'),
         tibares: S.equip.tibares, notas: S.notas || '',
         estado: JSON.stringify(S)
