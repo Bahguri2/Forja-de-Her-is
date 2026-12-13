@@ -1187,3 +1187,34 @@ input.aj { text-align: center; }
 }
 @media (max-width: 640px) { .nomeatk, .faixa .nomeatk { font-size: 1.05rem; min-width: 0; width: 100%; } }
 .faixa:has(.nomeatk)::after { display: none; } .faixa:has(.nomeatk) .x { margin-left: auto; }
+
+/* golpe pessoal: construtor dentro do ataque */
+.gp-ed { margin-top: .6rem; border-top: 1px solid var(--linha-suave); padding-top: .5rem; }
+.gp-ed > summary { cursor: pointer; font-size: .7rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--rubro); }
+.gp-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: .35rem; margin: .55rem 0; }
+.gp-op { display: flex; gap: .5rem; align-items: flex-start; padding: .4rem .5rem; border: 1px solid var(--linha-suave); background: var(--papel-2); cursor: pointer; font-size: .8rem; line-height: 1.3; }
+.gp-op.on { border-color: var(--rubro); background: var(--rubro-suave); }
+.gp-op.neg .gp-c { color: var(--ok); }
+.gp-op input, .gp-op select { flex: none; margin-top: .1rem; }
+.gp-op select { width: auto; padding: .1rem .2rem; font-size: .78rem; }
+.gp-n { min-width: 0; }
+.gp-c { font-size: .7rem; font-weight: 800; color: var(--rubro); white-space: nowrap; }
+.gp-n small { color: var(--cinza); font-size: .66rem; }
+.gp-n .gp-d { display: block; font-size: .74rem; color: var(--tinta-2); }
+.gp-extra { display: inline-flex; gap: .4rem; align-items: center; margin: 0 1rem .4rem 0; font-size: .8rem; }
+.gp-extra input, .gp-extra select { width: auto; max-width: 12rem; }
+/* parceiros */
+.pc-lista { list-style: none; margin: .6rem 0; padding: 0; display: grid; gap: .5rem; }
+.pc-lista > li { padding: .55rem .65rem; border: 1px solid var(--linha-suave); background: var(--papel-2); display: grid; gap: .3rem; }
+.pc-cab { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
+.pc-cab select, .pc-cab input { width: auto; flex: 1 1 8rem; min-width: 0; }
+.pc-cab .x { margin-left: auto; flex: none; }
+.pc-per { display: flex; flex-wrap: wrap; gap: .35rem; }
+.pc-per select { width: auto; flex: 1 1 9rem; }
+.aviso-linha { color: var(--aviso); font-size: .82rem; }
+.fx-novo select { flex: 1 1 14rem; min-width: 0; }
+@media (max-width: 640px) { .gp-grade { grid-template-columns: 1fr; } }
+.gp-op, .gp-op * { text-transform: none; letter-spacing: normal; }
+.gp-op { font-weight: 400; color: var(--tinta); font-family: inherit; }
+.gp-n b { font-weight: 800; }
+.gp-op small { letter-spacing: .06em; }

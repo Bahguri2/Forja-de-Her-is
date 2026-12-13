@@ -189,7 +189,7 @@
     slots: {}, // chave -> {n, attr?}
     magias: [], magiasManuais: [], magiasExtra: [],
     equip: { armas: [], armadura: '', escudo: '', itens: [], magicos: [], tibares: 0, sup: { armas: [], armadura: null, escudo: null }, ajArm: {}, defMag: {}, efx: {} },
-    efeitos: [],
+    efeitos: [], efeitosHab: [], parceiros: [],
     idade: 'Jovem', complicacoes: [], complIdade: [], objetivo: { tipo: '', alvo: '' }, papel: '',
     ajustes: { pv: 0, pm: 0, def: 0, desl: 0, attr: {}, per: {} },
     extras: [], // habilidades / poderes personalizados {n, d}
@@ -418,7 +418,7 @@
           else if (mt.n === 'Matéria vermelha') e.dados.push('1d6');
           e.notas.push(`${mt.n}: ${mt.arma}`);
         } else {
-          if (mt.n === 'Mitral') { e.pen -= 2; if (item && item.cat === 'Armaduras Pesadas') e.desMax = Math.max(e.desMax, 2); }
+          if (mt.n === 'Mitral') { e.pen -= 2; if (item && item.cat === 'Armaduras Pesadas') e.desMax += 2; }
           if (mt.n === 'Adamante') e.notas.push(`Adamante: RD ${kind === 'armadura' && item && item.cat === 'Armaduras Pesadas' ? 5 : 2}`);
           else e.notas.push(`${mt.n}: ${mt.armadura}`);
         }
@@ -475,18 +475,18 @@
   // e podem ser preenchidos à mão no editor do item.
   const TIPOS_DANO = ['ácido', 'corte', 'eletricidade', 'essência', 'fogo', 'frio', 'impacto', 'luz', 'perfuração', 'psíquico', 'trevas'];
   const ATTR_NOMES = { 'Força': 'FOR', 'Destreza': 'DES', 'Constituição': 'CON', 'Inteligência': 'INT', 'Sabedoria': 'SAB', 'Carisma': 'CAR' };
-  const EFX_VAZIO = () => ({ atk: 0, atkCC: 0, atkDist: 0, atkDes: 0, dano: 0, danoCC: 0, danoDist: 0, danoDes: 0, def: 0, pv: 0, pvTemp: 0, pm: 0, pmTemp: 0, desl: 0, attr: {}, per: {}, rd: {}, imun: [], resist: {} });
+  const EFX_VAZIO = () => ({ atk: 0, atkCC: 0, atkDist: 0, atkDes: 0, dano: 0, danoCC: 0, danoDist: 0, danoDes: 0, def: 0, pv: 0, pvTemp: 0, pm: 0, pmTemp: 0, desl: 0, attr: {}, per: {}, rd: {}, imun: [], resist: {}, dados: [], dadosCC: [], dadosDist: [], notas: [] });
   const nEf = s => +String(s).replace(',', '.').replace(/[–−]/, '-') || 0;
   const RES3 = ['Fortitude', 'Reflexos', 'Vontade'];
   function listaNomes(s) { return String(s).split(/,\s*|\s+e\s+/).map(x => x.trim()).filter(Boolean); }
-  function lerEfeitos(texto) {
+  function lerEfeitos(texto, solto) {
     const e = EFX_VAZIO();
     const frases = String(texto || '').replace(/\s*\((?:somente|apenas) após (?:um|1) dia de (?:uso|posse)\)/gi, '').replace(/\s*\(cumulativ[^)]*\)/gi, '').split(/(?<=[.;])\s+|\s*\|\s*/);
     const per = (n, v) => { if (SKILL_NAMES.includes(n)) e.per[n] = (e.per[n] || 0) + v; };
     frases.forEach(f0 => {
       let f = f0.replace(/^\s*Se (?:você )?(?:estiver )?(?:vestindo|usando|empunhando|ostentando|for vestid[oa])[^,]*,\s*/i, '').replace(/^\s*(?:Entretanto|Além disso|Contudo),\s*/i, '');
       // condicionais e efeitos sobre outras coisas (magias, aliados, montaria...) não entram na conta automática
-      if (/\b(quando|caso|enquanto|gastar|gasta|uma vez|por rodada|contra|nessas|se (?:você )?(?:for|possuir|tiver|passar|fizer|já)|criaturas|capangas|montaria|aliad|engenhoca|magias?\b|CD|limite|bônus (?:fornecido|que)|aumenta(?:m)? o bônus|para (?!o fim)|com (?!armas|ataques)|baseadas|a sua escolha|um teste|seu próximo|1d\d|recuperação|custo|Inspiração|por dado|sem este|não sofre)/i.test(f)) return;
+      if (!solto && /\b(quando|caso|enquanto|gastar|gasta|uma vez|por rodada|contra|nessas|se (?:você )?(?:for|possuir|tiver|passar|fizer|já)|criaturas|capangas|montaria|aliad|engenhoca|magias?\b|CD|limite|bônus (?:fornecido|que)|aumenta(?:m)? o bônus|para (?!o fim)|com (?!armas|ataques)|baseadas|a sua escolha|um teste|seu próximo|1d\d|recuperação|custo|Inspiração|por dado|sem este|não sofre)/i.test(f)) return;
       let m;
       // ataque e dano
       if ((m = f.match(/\+(\d+) em (?:testes de )?ata(?:que|ques)(?: e (?:em )?rolagens de dano)?( (?:com armas )?corpo a corpo| (?:com armas de ataque )?à distância| com ataques desarmados)?/i))) {
@@ -523,7 +523,10 @@
     // "Barba queimada: fornece redução de dano 2" e "Torta de maçã: Resistência a veneno +5" (benefícios curtos)
     return e;
   }
-  const efxVazio = e => !e || (!['atk', 'atkCC', 'atkDist', 'atkDes', 'dano', 'danoCC', 'danoDist', 'danoDes', 'def', 'pv', 'pvTemp', 'pm', 'pmTemp', 'desl'].some(k => e[k]) && !Object.keys(e.attr).length && !Object.keys(e.per).length && !Object.keys(e.rd).length && !e.imun.length && !Object.keys(e.resist).length);
+  const EFX_DADOS = ['dados', 'dadosCC', 'dadosDist'];
+  // "1d6 fogo, 1d4" → ['1d6 fogo', '1d4'] (só termos com dado ou número)
+  const lerDados = txt => String(txt || '').split(/[,;]\s*|\s+\+\s+/).map(x => x.trim().replace(/^\+/, '')).filter(x => /^\d*d\d+\b|^\d+\s+[a-zà-ú]/i.test(x));
+  const efxVazio = e => !e || (!['atk', 'atkCC', 'atkDist', 'atkDes', 'dano', 'danoCC', 'danoDist', 'danoDes', 'def', 'pv', 'pvTemp', 'pm', 'pmTemp', 'desl'].some(k => e[k]) && !Object.keys(e.attr).length && !Object.keys(e.per).length && !Object.keys(e.rd).length && !e.imun.length && !Object.keys(e.resist).length && !EFX_DADOS.some(k => (e[k] || []).length) && !(e.notas || []).length);
   // efeitos que dependem da ficha (não dá para ler só do texto)
   const EFX_ESP = {
     'Rondel': e => { if (!itemArmadura()) return EFX_VAZIO(); e.def = 1; e.atk = proficiencias().has('pesadas') ? 0 : -2; return e; },
@@ -534,7 +537,40 @@
     'Símbolo sagrado': e => (S.divindade && !/sem divindade/.test(S.divindade) ? e : EFX_VAZIO()),
     'Casaco longo': e => { e.per = {}; e.resist.frio = 5; return e; }
   };
-  const CONSUMIVEL = /^(Alimentação|Alquímicos|Serviços|Ingredientes)|Poção/;
+  // texto de habilidade ou magia ligado pelo jogador: leitura mais solta (sem filtrar condições) + dados de dano
+  function lerEfeitosHab(d) {
+    const t = String(d || '').split(/\s(?=\+\d+ PM:)|Aprimoramentos?:/)[0];
+    const e = lerEfeitos(t, true), o = lerHabilidade(t);
+    if (o.atk && !e.atk && !e.atkCC && !e.atkDist) e.atk = +o.atk;
+    if (o.dano) { if (/d/.test(o.dano)) e.dados.push(String(o.dano)); else if (!e.dano && !e.danoCC && !e.danoDist) e.dano = +o.dano; }
+    return e;
+  }
+  // ---- parceiros: tipos do Livro Básico (p. 260-262); nv 0 iniciante, 1 veterano, 2 mestre
+  const NV_PARC = ['iniciante', 'veterano', 'mestre'];
+  const pf = (o) => Object.assign(EFX_VAZIO(), o);
+  const mudaDesl = v => Math.max(0, v - deslBase());
+  const PARCEIROS = [
+    { n: 'Adepto', d: 'Conjurador que ajuda a lançar magias.', f: nv => pf({ notas: [['magias de 1º círculo custam –1 PM', 'magias de 1º e 2º círculos custam –1 PM', 'magias de 1º e 2º círculos custam –1 PM (acumula com outras reduções)'][nv]] }) },
+    { n: 'Ajudante', d: 'Bardo, nobre ou sábio que encoraja.', per: nv => nv ? 3 : 2, f: (nv, x) => pf({ per: Object.fromEntries((x.per || []).filter(Boolean).slice(0, nv ? 3 : 2).map(k => [k, nv === 2 ? 4 : 2])) }) },
+    { n: 'Assassino', d: 'Ladino ou outro tipo furtivo e letal.', f: nv => pf({ notas: [`Ataque Furtivo +${nv === 2 ? 2 : 1}d6 (acumula com o seu)`].concat(nv ? ['bônus de flanquear contra um inimigo por rodada'] : []) }) },
+    { n: 'Atirador', d: 'Arqueiro, besteiro ou combatente à distância.', f: nv => pf({ dadosDist: [['1d6', '1d10', '2d8'][nv]], notas: ['dano extra 1× por rodada'] }) },
+    { n: 'Combatente', d: 'Bucaneiro, guerreiro, paladino ou animal de caça.', f: nv => pf({ atk: [2, 3, 4][nv], notas: nv === 2 ? ['1× por rodada, 5 PM: um ataque extra'] : [] }) },
+    { n: 'Destruidor', d: 'Arcanista ou inventor.', elem: true, f: (nv, x) => pf({ notas: [`ação livre, 1×/rodada: 1 PM = 2d6 ${x.elem || 'fogo'}` + (nv ? ', 2 PM = 4d6' : '') + (nv === 2 ? ', 4 PM = 6d6 em área de 6m (alcance médio)' : '') + ' (alcance curto)'] }) },
+    { n: 'Fortão', d: 'Bárbaro, lutador ou outro que bate primeiro.', f: nv => pf({ dadosCC: [['1d8', '1d12', '3d6'][nv]], notas: ['dano extra 1× por rodada'] }) },
+    { n: 'Guardião', d: 'Cavaleiro, cão de guarda ou protetor.', f: nv => pf({ def: [2, 3, 4][nv], per: nv === 2 ? { Fortitude: 2, Reflexos: 2, Vontade: 2 } : {} }) },
+    { n: 'Magivocador', d: 'Conjurador de magias ofensivas.', f: nv => pf({ notas: [['dano das magias +1 dado do mesmo tipo', 'dano das magias +1 dado e CD +1', 'dano das magias +2 dados e CD +2'][nv]] }) },
+    { n: 'Médico', d: 'Clérigo, druida, herbalista ou curandeiro.', f: nv => pf({ notas: ['1×/rodada, 1 PM: cura 1d8+1 de criatura adjacente'].concat(nv ? ['3 PM: cura 3d8+3 ou remove uma condição prejudicial'] : [], nv === 2 ? ['5 PM: cura 6d8+6'] : []) }) },
+    { n: 'Perseguidor', d: 'Caçador ou farejador.', f: nv => pf({ per: { 'Percepção': 2, 'Sobrevivência': 2 }, notas: nv ? [nv === 2 ? 'Sentidos Aguçados e Percepção às Cegas' : 'Sentidos Aguçados'] : [] }) },
+    { n: 'Vigilante', d: 'Vigia ou animal de guarda.', f: nv => pf({ per: { 'Percepção': 2, 'Iniciativa': 2 }, notas: nv ? [nv === 2 ? 'Esquiva Sobrenatural e Olhos nas Costas' : 'Esquiva Sobrenatural'] : [] }) },
+    { n: 'Cavalo', mont: 'Grande', d: 'Montaria mais comum (vale também para pôneis).', f: nv => pf({ desl: mudaDesl(nv ? 15 : 12), atkCC: nv ? 2 : 0, notas: ['montaria: +' + (nv === 2 ? 2 : 1) + ' ação de movimento por turno (só deslocar)'] }) },
+    { n: 'Cão de caça', mont: 'Médio ou Pequeno', d: 'Montaria de personagens Pequenos ou Minúsculos.', f: nv => pf({ desl: mudaDesl(nv ? 12 : 9), def: nv ? 2 : 0, notas: ['montaria: faro e +1 ação de movimento por turno (só deslocar)'].concat(nv === 2 ? ['1×/rodada, ao acertar corpo a corpo: derrubar como ação livre'] : []) }) },
+    { n: 'Lobo-das-cavernas', mont: 'Grande', d: 'Montaria de goblinoides e aventureiros selvagens.', f: nv => pf({ desl: mudaDesl(nv ? 15 : 12), dadosCC: nv ? ['1d8'] : [], notas: ['montaria: +1 ação de movimento por turno (só deslocar)'].concat(nv ? ['dano extra 1× por rodada'] : [], nv === 2 ? ['1×/rodada, ao acertar corpo a corpo: derrubar como ação livre'] : []) }) },
+    { n: 'Grifo', mont: 'Grande', d: 'Fera majestosa; filhote não serve de montaria.', f: nv => pf({ dadosCC: ['1d8'], notas: ['dano extra 1× por rodada'].concat(nv ? ['montaria: voo 18m'] : ['filhote: não pode ser montado'], nv === 2 ? ['+1 ação de movimento por turno (só deslocar)'] : []) }) },
+    { n: 'Gorlogg', mont: 'Grande', d: 'Besta primitiva dos mais selvagens.', f: nv => pf({ desl: mudaDesl(nv === 2 ? 15 : 12), dadosCC: [['1d6', '1d10', '2d8'][nv]], notas: ['montaria; dano extra 1× por rodada'] }) },
+    { n: 'Trobo', mont: 'Grande', d: 'Animal de carga e tração.', f: nv => { const r = [1, 2, 5][nv]; return pf({ desl: mudaDesl(nv ? 12 : 9), per: { Fortitude: r, Reflexos: r, Vontade: r }, notas: ['montaria: +1 ação de movimento por turno (só deslocar)'] }); } }
+  ];
+  const parceiroNome = (x, i) => (x.nome || x.tipo) + ((S.parceiros || []).filter((y, j) => j < i && (y.nome || y.tipo) === (x.nome || x.tipo)).length ? ' ' + (i + 1) : '');
+  const limiteParceiros = () => S.nivel >= 17 ? 3 : S.nivel >= 5 ? 2 : 1;
   const efxChave = (tipo, n) => tipo + '|' + n;
   const efxEstado = k => ((S.equip.efx || {})[k]) || {};
   // fontes de efeito: itens gerais, itens mágicos, prato da culinária e efeitos manuais
@@ -542,13 +578,13 @@
     const out = [], vistos = new Set();
     const add = (tipo, n, texto, cat, ex) => {
       const k = efxChave(tipo, n); if (vistos.has(k)) return; vistos.add(k);
-      let base = lerEfeitos(texto);
+      let base = typeof texto === 'object' ? texto : lerEfeitos(texto);
       if (tipo === 'm') base.def = defMagicoTexto(n);
       if (EFX_ESP[n]) base = EFX_ESP[n](base);
       const st = efxEstado(k);
       if (tipo === 'm' && (S.equip.defMag || {})[n] !== undefined && (S.equip.defMag || {})[n] !== '' && !(st.ed && 'def' in st.ed)) st.ed = Object.assign({}, st.ed, { def: +S.equip.defMag[n] || 0 });
       const mod = aplicaEdicao(base, st.ed);
-      const padrao = tipo === 'p' || tipo === 'x' || !CONSUMIVEL.test(cat || '');
+      const padrao = true;
       out.push({ k, tipo, n, cat, base, mod, editado: !!(st.ed && Object.keys(st.ed).length), on: st.on === undefined ? padrao : !!st.on, ...ex });
     };
     S.equip.itens.forEach(it => { const x = ITENS.find(y => y.n === it.n); if (x) add('i', x.n, x.d, x.cat); });
@@ -557,6 +593,10 @@
     [['armadura', itemArmadura()], ['escudo', itemEscudo()]].forEach(([kd, it]) => { const sp = (S.equip.sup || {})[kd]; if (!it || !sp) return; encExpandido(kd, sp.enc).forEach(n => { const x = ENC_ARMD.find(y => y.n === n); if (x && x.d && !['Defensor', 'Guardião', 'Protetor'].includes(n)) { const e = lerEfeitos(x.d); if (!efxVazio(e)) add('e', n, x.d, 'Encanto de ' + kd); } }); });
     if (opc('culinaria') && S.culinaria.prato) { const x = C4.culinaria.pratos.find(p => p.n === S.culinaria.prato); if (x) add('p', x.n, x.b, 'Prato especial'); }
     (S.efeitos || []).forEach((x, i) => add('x', x.n || 'Efeito ' + (i + 1), '', 'Manual', { idx: i }));
+    // habilidades, poderes e magias que o jogador ligou como efeito
+    if ((S.efeitosHab || []).length) { const fh = fontesHabilidade(); S.efeitosHab.forEach((x, i) => { const h = fh.find(y => y.n === x.n && y.t === x.t) || fh.find(y => y.n === x.n); add('h', x.n, lerEfeitosHab(h ? h.d : ''), x.t, { idx: i, ref: h && h.ref }); }); }
+    // parceiros (Livro Básico p. 260-262)
+    (S.parceiros || []).forEach((x, i) => { const d = PARCEIROS.find(y => y.n === x.tipo); if (d) add('c', parceiroNome(x, i), d.f(x.nv || 0, x), 'Parceiro ' + NV_PARC[x.nv || 0], { idx: i }); });
     return out;
   }
   // edições do usuário: números substituem; perícias/RD/resistências/imunidades vêm como texto
@@ -569,6 +609,7 @@
     if (ed.rd !== undefined) e.rd = lerPares(ed.rd, n => n.toLowerCase());
     if (ed.resist !== undefined) e.resist = lerPares(ed.resist, n => n.toLowerCase());
     if (ed.imun !== undefined) e.imun = listaNomes(ed.imun).map(s => s.toLowerCase());
+    EFX_DADOS.forEach(k => { if (ed[k] !== undefined) e[k] = lerDados(ed[k]); });
     return e;
   }
   // "Percepção +2, Vontade 1" → {Percepção: 2, Vontade: 1}
@@ -579,10 +620,12 @@
   }
   const paresTxt = o => Object.entries(o || {}).map(([k, v]) => `${k} ${v >= 0 ? '+' : ''}${v}`).join(', ');
   const paresRd = o => Object.entries(o || {}).map(([k, v]) => `${k} ${v}`).join(', ');
-  let _efxCache = null, _efxKey = '';
+  let _efxCache = null, _efxKey = '', _efxCalc = false;
   function efTotais() {
-    const key = JSON.stringify([S.equip.itens, S.equip.magicos, S.equip.efx, S.equip.defMag, S.equip.armadura, S.equip.escudo, S.equip.sup, S.culinaria.prato, S.opc.culinaria, S.efeitos, S.nivel, S.classe, S.multiNiveis, S.divindade]);
+    const key = JSON.stringify([S.equip.itens, S.equip.magicos, S.equip.efx, S.equip.defMag, S.equip.armadura, S.equip.escudo, S.equip.sup, S.culinaria.prato, S.opc.culinaria, S.efeitos, S.efeitosHab, S.parceiros, S.nivel, S.classe, S.multiNiveis, S.divindade, S.raca, S.duende, S.magias]);
     if (key === _efxKey && _efxCache) return _efxCache;
+    if (_efxCalc) return Object.assign(EFX_VAZIO(), { fontes: [] });
+    _efxCalc = true; try {
     const t = EFX_VAZIO(); t.fontes = fontesEfeito();
     t.fontes.filter(f => f.on).forEach(f => {
       const e = f.mod;
@@ -592,8 +635,10 @@
       Object.entries(e.rd).forEach(([k, v]) => { t.rd[k] = (t.rd[k] || 0) + v; });
       Object.entries(e.resist).forEach(([k, v]) => { t.resist[k] = Math.max(t.resist[k] || 0, v); });
       e.imun.forEach(x => { if (!t.imun.includes(x)) t.imun.push(x); });
+      EFX_DADOS.forEach(k => (e[k] || []).forEach(d => t[k].push(d)));
     });
     _efxKey = key; _efxCache = t; return t;
+    } finally { _efxCalc = false; }
   }
   // texto curto dos efeitos: "+2 dano corpo a corpo · +1 Defesa"
   function efxChips(e) {
@@ -607,6 +652,8 @@
     Object.entries(e.rd).forEach(([k, v]) => o.push(k === 'dano' ? `RD ${v}` : /^dano\//.test(k) ? `RD ${v}/${k.slice(5)}` : `redução de ${k} ${v}`));
     Object.entries(e.resist).forEach(([k, v]) => o.push(`resistência a ${k} +${v}`));
     if (e.imun.length) o.push('imune a ' + e.imun.join(', '));
+    (e.dados || []).forEach(d => o.push(`+${d} dano`)); (e.dadosCC || []).forEach(d => o.push(`+${d} dano corpo a corpo`)); (e.dadosDist || []).forEach(d => o.push(`+${d} dano à distância`));
+    (e.notas || []).forEach(n => o.push(n));
     return o;
   }
   // redução de dano e imunidades vindas da raça e dos poderes (texto lido com filtro mais rígido)
@@ -650,10 +697,9 @@
     const ea = efArmadura(), ee = efEscudo();
     return 10 + (pesada ? Math.min(Math.max(at.DES, 0), ea.desMax) : at.DES) + (a ? num(a.def) + ea.def + ea.defGlobal + (+ajItem('armadura').def || 0) : 0) + (e ? num(e.def) + ee.def + ee.defGlobal + (+ajItem('escudo').def || 0) : 0) + defArmas() + efTotais().def + (r.defBonus || 0) + (faixa().def || 0) + complMods().def + (opc('defesaEpica') ? Math.floor(S.nivel / 2) : 0) + ajuste('def');
   }
+  function deslBase() { const r = raca(); return (B.DUENDE.tamanho.find(x => x.n === S.duende.tam && r && r.duende) || r || { speed: 9 }).speed || 9; }
   function deslocamento() {
-    const r = raca();
-    const base = (B.DUENDE.tamanho.find(x => x.n === S.duende.tam && r && r.duende) || r || { speed: 9 }).speed || 9;
-    return Math.max(0, base + complMods().desl + efTotais().desl + ajuste('desl'));
+    return Math.max(0, deslBase() + complMods().desl + efTotais().desl + ajuste('desl'));
   }
   function proficiencias() {
     const c = classe(); const p = new Set(['simples', 'leves']);
@@ -2129,6 +2175,7 @@
         ${S.equip.magicos.map((n, i) => { const x = MAGICOS.find(y => y.n === n) || { n, d: '' }; return `<li class="inv-mag"><div class="inv-nm"><b>${x.src ? defLink('magico', x.n) : esc(x.n)}</b><small>${esc(x.tipo || 'mágico')}${x.god ? ' · ' + esc(x.god) : ''}</small>${x.god && S.divindade !== x.god ? `<small class="aviso-txt">Efeitos plenos apenas para devotos de ${esc(x.god)}.</small>` : ''}</div><span class="inv-q">mágico</span><span class="inv-pr">${esc(x.pr || '—')}</span><button class="x" data-rmg="${i}" aria-label="Remover">${ICO_X}</button>${fxLinha(fxPor('m|' + n))}</li>`; }).join('')}
         </ul>` : '<p class="muted pequeno" style="margin-top:.6rem">Nenhum item ainda.</p>'}</div>
       ${painelEfeitos()}
+      ${painelParceiros()}
       ${painelResistencias()}
       <div class="painel"><div class="faixa">Carga e dinheiro</div>
         <div class="carga">
@@ -2159,10 +2206,10 @@
   let fxAberto = '';
   const fxPor = k => efTotais().fontes.find(f => f.k === k);
   const FX_CAMPOS = [['atk', 'Ataque (todos)'], ['atkCC', 'Ataque corpo a corpo'], ['atkDist', 'Ataque à distância'], ['atkDes', 'Ataque desarmado'], ['dano', 'Dano (todos)'], ['danoCC', 'Dano corpo a corpo'], ['danoDist', 'Dano à distância'], ['danoDes', 'Dano desarmado'], ['def', 'Defesa'], ['pv', 'PV máximos'], ['pvTemp', 'PV temporários'], ['pm', 'PM máximos'], ['pmTemp', 'PM temporários'], ['desl', 'Deslocamento (m)']];
-  const FX_TEXTO = [['attr', 'Atributos', 'Força +2'], ['per', 'Perícias e resistências', 'Percepção +2, Vontade +1'], ['rd', 'Redução de dano', 'fogo 10, dano 2'], ['resist', 'Resistência a efeitos', 'medo +5, veneno +5'], ['imun', 'Imunidades', 'veneno, doenças']];
+  const FX_TEXTO = [['attr', 'Atributos', 'Força +2'], ['per', 'Perícias e resistências', 'Percepção +2, Vontade +1'], ['rd', 'Redução de dano', 'fogo 10, dano 2'], ['resist', 'Resistência a efeitos', 'medo +5, veneno +5'], ['imun', 'Imunidades', 'veneno, doenças'], ['dados', 'Dados de dano (todos os ataques)', '1d6 fogo'], ['dadosCC', 'Dados de dano corpo a corpo', '1d8'], ['dadosDist', 'Dados de dano à distância', '1d6']];
   function fxEditor(f) {
     const e = f.mod, ed = (efxEstado(f.k).ed) || {};
-    const val = k => k === 'attr' || k === 'per' ? paresTxt(e[k]) : k === 'rd' || k === 'resist' ? paresRd(e[k]) : k === 'imun' ? e.imun.join(', ') : (e[k] || '');
+    const val = k => k === 'attr' || k === 'per' ? paresTxt(e[k]) : k === 'rd' || k === 'resist' ? paresRd(e[k]) : k === 'imun' ? e.imun.join(', ') : EFX_DADOS.includes(k) ? (e[k] || []).join(', ') : (e[k] || '');
     return `<div class="fx-grade">${FX_CAMPOS.map(([k, n]) => `<label class="${ed[k] !== undefined && ed[k] !== '' ? 'mexido' : ''}">${n}<input type="number" class="no-step" data-fxk="${esc(f.k)}" data-fxf="${k}" value="${e[k] || ''}" placeholder="0"></label>`).join('')}
       ${FX_TEXTO.map(([k, n, ph]) => `<label class="fx-largo ${ed[k] !== undefined ? 'mexido' : ''}">${n}<input data-fxk="${esc(f.k)}" data-fxf="${k}" value="${esc(val(k))}" placeholder="${ph}"></label>`).join('')}</div>
       <div class="fx-acoes">${f.editado ? `<button class="btn sec mini" data-fxreset="${esc(f.k)}">Voltar ao texto do livro</button>` : ''}<span class="muted pequeno">Valores lidos do texto do item. Ajuste se o mestre combinou outra coisa ou se o bônus depende de condição.</span></div>`;
@@ -2176,14 +2223,35 @@
       <details class="fx-det" data-fxdet="${esc(f.k)}" ${fxAberto === f.k ? 'open' : ''}><summary>${tem ? 'ajustar' : 'adicionar efeito'}</summary>${fxEditor(f)}</details></div>`;
   }
   function painelEfeitos() {
-    const t = efTotais(), outras = t.fontes.filter(f => f.tipo === 'p' || f.tipo === 'x' || f.tipo === 'e');
+    const t = efTotais(), outras = t.fontes.filter(f => f.tipo === 'p' || f.tipo === 'x' || f.tipo === 'e' || f.tipo === 'h');
+    const usados = new Set((S.efeitosHab || []).map(x => x.t + '|' + x.n)), grupos = {};
+    fontesHabilidade().filter(h => !usados.has(h.t + '|' + h.n)).forEach(h => { const g = h.t === 'Magia' ? 'Magias' : h.t === 'Poder' ? 'Poderes' : h.t === 'Personalizada' ? 'Habilidades personalizadas' : h.t === 'Habilidade de raça' ? 'Habilidades de raça' : 'Habilidades de classe'; (grupos[g] = grupos[g] || []).push(h); });
     const tot = efxChips(t);
     return `<div class="painel fx-painel"><div class="faixa">Efeitos ativos</div>
-      <p class="muted pequeno">Itens, comidas, bebidas, bênçãos e magias que estão valendo agora. Comidas, bebidas, poções e serviços começam desligados: ligue quando usar. Os bônus entram sozinhos em Defesa, golpes, perícias, PV e PM.</p>
+      <p class="muted pequeno">Itens, comidas, bebidas, bênçãos e magias que estão valendo agora. Tudo que tem efeito começa ligado: desligue o que não estiver valendo (comida já digerida, poção que acabou). Os bônus entram sozinhos em Defesa, golpes, perícias, PV e PM.</p>
       ${tot.length ? `<div class="fx-tot">${tot.map(c => `<span class="fx-c">${esc(c)}</span>`).join('')}</div>` : '<p class="muted pequeno">Nenhum efeito ligado.</p>'}
       ${t.pvTemp || t.pmTemp ? `<p class="fx-temp">${t.pvTemp ? `<b>${t.pvTemp} PV temporários</b>` : ''}${t.pvTemp && t.pmTemp ? ' e ' : ''}${t.pmTemp ? `<b>${t.pmTemp} PM temporários</b>` : ''} disponíveis pelos efeitos ativos (anote na ficha, em temporários, quando receber).</p>` : ''}
-      ${outras.length ? `<ul class="inv-lista fx-outras">${outras.map(f => `<li><div class="inv-nm"><b>${esc(f.n)}</b><small>${esc(f.tipo === 'p' ? 'prato especial (culinária)' : f.tipo === 'e' ? f.cat.toLowerCase() : 'efeito manual')}</small></div>${f.tipo === 'x' ? `<input data-fxnome="${f.idx}" value="${esc(f.n)}" aria-label="Nome do efeito" class="fx-nome">` : '<span></span>'}<span></span>${f.tipo === 'x' ? `<button class="x" data-fxrm="${f.idx}" aria-label="Remover">${ICO_X}</button>` : '<span></span>'}${fxLinha(f)}</li>`).join('')}</ul>` : ''}
-      <div class="fx-novo"><input id="fxNovo" placeholder="Outro efeito: magia, bênção, condição, item do mestre…"><button class="btn mini" id="fxAdd">Adicionar efeito</button></div></div>`;
+      ${outras.length ? `<ul class="inv-lista fx-outras">${outras.map(f => `<li><div class="inv-nm"><b>${esc(f.n)}</b><small>${esc(f.tipo === 'p' ? 'prato especial (culinária)' : f.tipo === 'e' ? f.cat.toLowerCase() : f.tipo === 'h' ? f.cat.toLowerCase() : 'efeito manual')}</small></div>${f.tipo === 'x' ? `<input data-fxnome="${f.idx}" value="${esc(f.n)}" aria-label="Nome do efeito" class="fx-nome">` : '<span></span>'}<span></span>${f.tipo === 'x' ? `<button class="x" data-fxrm="${f.idx}" aria-label="Remover">${ICO_X}</button>` : f.tipo === 'h' ? `<button class="x" data-fxhrm="${f.idx}" aria-label="Remover">${ICO_X}</button>` : '<span></span>'}${fxLinha(f)}</li>`).join('')}</ul>` : ''}
+      ${Object.keys(grupos).length ? `<div class="fx-novo"><select id="fxHab" aria-label="Efeito de habilidade ou magia"><option value="">Efeito de uma habilidade, poder ou magia da ficha…</option>${Object.entries(grupos).map(([g, l]) => `<optgroup label="${esc(g)}">${l.map(h => `<option value="${esc(h.t + '|' + h.n)}">${esc(h.n)}</option>`).join('')}</optgroup>`).join('')}</select><button class="btn mini" id="fxHabAdd">Ligar efeito</button></div><p class="muted pequeno">Ao ligar, o site lê o texto (ataque, dano com dados, Defesa, perícias, resistências, RD, imunidades). Confira em "ajustar": efeitos com condição ou duração entram como se estivessem valendo.</p>` : ''}
+      <div class="fx-novo"><input id="fxNovo" placeholder="Outro efeito: magia de aliado, bênção, condição, item do mestre…"><button class="btn mini" id="fxAdd">Adicionar efeito</button></div></div>`;
+  }
+  function painelParceiros() {
+    const lst = S.parceiros || [], lim = limiteParceiros(), fontes = efTotais().fontes;
+    const pod = temPoder('Parceiro');
+    const opcPer = SKILL_NAMES.filter(n => !['Luta', 'Pontaria'].includes(n));
+    return `<div class="painel pc-painel"><div class="faixa">Parceiros</div>
+      <p class="muted pequeno">Parceiros não agem sozinhos: cada um dá um bônus a quem acompanha (Livro Básico, p. 260). Os bônus vão para as abas certas: ataque e dados de dano nos golpes, Defesa, perícias e resistências, deslocamento da montaria. O que depende de ação aparece como nota. ${pod ? '<b>Você tem o poder Parceiro:</b> um parceiro iniciante de um tipo à sua escolha.' : ''} Limite no seu nível: <b>${lim}</b>.</p>
+      ${lst.length > lim ? `<p class="aviso-linha"><i class="ic i-av"></i> ${lst.length} parceiros, acima do limite de ${lim} para o seu nível; os excedentes não dão bônus (mas podem ser passados a aliados).</p>` : ''}
+      ${lst.length ? `<ul class="pc-lista">${lst.map((x, i) => { const d = PARCEIROS.find(y => y.n === x.tipo) || {}, f = fontes.find(y => y.k === 'c|' + parceiroNome(x, i));
+        return `<li><div class="pc-cab"><select data-pc="${i}" data-pck="tipo" aria-label="Tipo">${PARCEIROS.map(y => `<option ${y.n === x.tipo ? 'selected' : ''}>${esc(y.n)}</option>`).join('')}</select>
+          <select data-pc="${i}" data-pck="nv" aria-label="Poder">${NV_PARC.map((n, k) => `<option value="${k}" ${k === (x.nv || 0) ? 'selected' : ''}>${n}</option>`).join('')}</select>
+          <input data-pc="${i}" data-pck="nome" value="${esc(x.nome || '')}" placeholder="Nome (opcional)" aria-label="Nome do parceiro">
+          <button class="x" data-pcrm="${i}" aria-label="Remover">${ICO_X}</button></div>
+          <small class="muted">${esc(d.d || '')}${d.mont ? ' Montaria ' + esc(d.mont) + '.' : ''}</small>
+          ${d.per ? `<div class="pc-per">${Array.from({ length: d.per(x.nv || 0) }, (_, k) => `<select data-pc="${i}" data-pck="per" data-pci="${k}" aria-label="Perícia ${k + 1}"><option value="">perícia…</option>${opcPer.map(n => `<option ${(x.per || [])[k] === n ? 'selected' : ''}>${n}</option>`).join('')}</select>`).join('')}</div>` : ''}
+          ${d.elem ? `<div class="pc-per"><select data-pc="${i}" data-pck="elem" aria-label="Elemento">${GP_ELEM.map(t => `<option ${(x.elem || 'fogo') === t ? 'selected' : ''}>${t}</option>`).join('')}</select></div>` : ''}
+          ${fxLinha(f)}</li>`; }).join('')}</ul>` : ''}
+      <div class="fx-novo"><select id="pcTipo" aria-label="Tipo de parceiro"><option value="">Tipo de parceiro…</option><optgroup label="Parceiros">${PARCEIROS.filter(y => !y.mont).map(y => `<option>${esc(y.n)}</option>`).join('')}</optgroup><optgroup label="Montarias">${PARCEIROS.filter(y => y.mont).map(y => `<option>${esc(y.n)}</option>`).join('')}</optgroup></select><button class="btn mini" id="pcAdd">Adicionar parceiro</button></div></div>`;
   }
   function painelResistencias() {
     const d = defesasEspeciais();
@@ -2208,6 +2276,14 @@
     m.querySelectorAll('[data-fxreset]').forEach(b => b.onclick = () => set(() => { const o = st(b.dataset.fxreset); delete o.ed; if (b.dataset.fxreset.startsWith('m|')) delete (S.equip.defMag || {})[b.dataset.fxreset.slice(2)]; }));
     m.querySelectorAll('[data-fxrm]').forEach(b => b.onclick = () => set(() => { const x = S.efeitos.splice(+b.dataset.fxrm, 1)[0]; if (x) delete (S.equip.efx || {})['x|' + x.n]; }));
     m.querySelectorAll('[data-fxnome]').forEach(i => i.onchange = () => set(() => { const x = S.efeitos[+i.dataset.fxnome], novo = i.value.trim(); if (!x || !novo) return; const e = S.equip.efx || {}; if (e['x|' + x.n]) { e['x|' + novo] = e['x|' + x.n]; delete e['x|' + x.n]; } x.n = novo; }));
+    m.querySelectorAll('[data-fxhrm]').forEach(b => b.onclick = () => set(() => { const x = S.efeitosHab.splice(+b.dataset.fxhrm, 1)[0]; if (x) delete (S.equip.efx || {})['h|' + x.n]; }));
+    const hAdd = m.querySelector('#fxHabAdd'), hSel = m.querySelector('#fxHab');
+    if (hAdd) hAdd.onclick = () => { const v = hSel.value; if (!v) return; const i = v.indexOf('|'), t = v.slice(0, i), n = v.slice(i + 1); fxAberto = 'h|' + n; set(() => { (S.efeitosHab = S.efeitosHab || []).push({ t, n }); st('h|' + n).on = true; }); };
+    // parceiros
+    m.querySelectorAll('[data-pc]').forEach(el => el.onchange = () => set(() => { const x = S.parceiros[+el.dataset.pc], k = el.dataset.pck; if (!x) return; if (k === 'per') { x.per = x.per || []; x.per[+el.dataset.pci] = el.value; } else x[k] = k === 'nv' ? +el.value : el.value; }));
+    m.querySelectorAll('[data-pcrm]').forEach(b => b.onclick = () => set(() => { S.parceiros.splice(+b.dataset.pcrm, 1); }));
+    const pAdd = m.querySelector('#pcAdd');
+    if (pAdd) pAdd.onclick = () => { const v = m.querySelector('#pcTipo').value; if (!v) return; set(() => { (S.parceiros = S.parceiros || []).push({ tipo: v, nv: 0 }); }); };
     const add = m.querySelector('#fxAdd'), inp = m.querySelector('#fxNovo');
     if (add) { const fn = () => { const n = inp.value.trim() || 'Efeito ' + ((S.efeitos || []).length + 1); if ((S.efeitos || []).some(x => x.n === n)) return; fxAberto = 'x|' + n; set(() => { (S.efeitos = S.efeitos || []).push({ n }); st('x|' + n).on = true; }); }; add.onclick = fn; inp.onkeydown = e => { if (e.key === 'Enter') fn(); }; }
   }
@@ -2364,8 +2440,62 @@
     'predadora': { f: () => ({ dano: 1, pm: 2, nota: 'contra o inimigo analisado' }) },
     'controlar a respiração': { f: () => ({ dano: '1d8', pm: 2, nota: 'dano desarmado' }) },
     'fogo e aço': { max: () => Math.max(0, circuloMax() - 1), f: x => ({ atk: x + 1, dano: x + 1, nota: `após lançar magia de ${x + 1}º círculo` }) },
+    'golpe pessoal': { cls: 'Guerreiro', gp: true, f: (x, c, h) => golpePessoal(h) },
     'destruir anticriação': { f: () => ({ attrAtk: 'CAR', dano: '1d8', pm: 2, nota: 'corpo a corpo' }) }
   };
+  // Golpe Pessoal (Guerreiro, Livro Básico p. 65-66; novos efeitos em Heróis de Arton p. 68)
+  // [nome, custo, máximo de vezes, descrição curta, livro]
+  const GP_EFEITOS = [
+    ['Amplo', 3, 1, 'atinge todas as criaturas em alcance curto (um teste contra a Defesa de cada uma)'],
+    ['Atordoante', 2, 1, 'quem sofrer dano fica atordoado 1 rodada (1×/cena; Fortitude CD For anula)'],
+    ['Brutal', 1, 1, '+1 dado de dano do mesmo tipo da arma'],
+    ['Conjurador', 1, 1, 'ao acertar, lança uma magia de 1º ou 2º círculo como ação livre (custo da magia + 1 PM)'],
+    ['Destruidor', 2, 1, '+1 no multiplicador de crítico'],
+    ['Distante', 1, 1, 'alcance aumenta um passo (corpo a corpo → curto → médio → longo)'],
+    ['Elemental', 2, 4, '+2d6 de ácido, eletricidade, fogo ou frio por escolha'],
+    ['Impactante', 1, 1, 'empurra o alvo 1,5m a cada 10 de dano'],
+    ['Letal', 2, 2, 'margem de ameaça +2 (duas vezes: +5)'],
+    ['Penetrante', 1, 1, 'ignora 10 de RD'],
+    ['Preciso', 1, 1, 'rola dois dados no ataque e usa o melhor'],
+    ['Qualquer Arma', 1, 1, 'funciona com qualquer arma'],
+    ['Ricocheteante', 1, 1, 'a arma de arremesso volta para você'],
+    ['Teleguiado', 1, 1, 'ignora camuflagem e cobertura leves'],
+    ['Avanço', 1, 1, 'anda até o deslocamento em linha reta antes do golpe', 'HdA'],
+    ['Brando', 0, 1, 'causa dano não letal', 'HdA'],
+    ['Carregado', 1, 1, 'gasta uma ação padrão para energizar: +2d8 de dano', 'HdA'],
+    ['Sequencial', 2, 1, '+1d6 de dano, que sobe um passo a cada acerto na cena', 'HdA'],
+    ['Sifão', 2, 1, '1 PM temporário a cada 10 de dano (máx. nível por cena)', 'HdA'],
+    ['Lento', -2, 1, 'exige uma ação completa'],
+    ['Perto da Morte', -2, 1, 'só com 1/4 dos PV ou menos'],
+    ['Sacrifício', -2, 1, 'perde 10 PV a cada uso'],
+    ['Golpe de Abertura', -2, 1, 'só no primeiro turno do combate', 'HdA'],
+    ['Truque Secreto', -2, 1, 'uma vez contra cada alvo por cena', 'HdA']
+  ];
+  const GP_ELEM = ['ácido', 'eletricidade', 'fogo', 'frio'];
+  function golpePessoal(h) {
+    const g = h.gp || {}, q = n => Math.max(0, Math.min((GP_EFEITOS.find(x => x[0] === n) || [])[2] || 1, +g[n] || 0));
+    let custo = 0; const nota = [], dados = [];
+    GP_EFEITOS.forEach(([n, c]) => { const k = q(n); if (!k) return; custo += c * k + (n === 'Conjurador' ? Math.max(0, +g.conjPm || 0) : 0); });
+    const tomo = S.equip.magicos.includes('Tomo da técnica definitiva') ? Math.min(2, custo) : 0;
+    custo = Math.max(1, custo - tomo);
+    if (q('Elemental')) dados.push(2 * q('Elemental') + 'd6 ' + (g.elem || 'fogo'));
+    if (q('Carregado')) dados.push('2d8');
+    if (q('Sequencial')) dados.push('1d6');
+    GP_EFEITOS.forEach(([n, , , d]) => { if (q(n) && !['Brutal', 'Destruidor', 'Elemental', 'Letal', 'Carregado', 'Sequencial'].includes(n)) nota.push(n + (n === 'Conjurador' && g.conjMagia ? ` (${g.conjMagia})` : '') + ': ' + d); });
+    if (tomo) nota.push(`Tomo da técnica definitiva: –${tomo} PM`);
+    if (custo > S.nivel) nota.push(`custo acima do limite de PM por rodada (${S.nivel})`);
+    return { dano: dados.join(' + '), dadosArma: q('Brutal'), mult: q('Destruidor'), margem: q('Letal') === 2 ? 5 : q('Letal') ? 2 : 0, pm: custo, nota: nota.join(' · ') || 'escolha os efeitos abaixo', gp: true };
+  }
+  function gpEditor(h, j) {
+    const g = h.gp || {};
+    return `<details class="gp-ed" ${h.gpAberto !== false ? 'open' : ''} data-gpdet="${j}"><summary>Montar o Golpe Pessoal</summary>
+      <div class="gp-grade">${GP_EFEITOS.map(([n, c, mx, d, src]) => { const v = +g[n] || 0;
+        return `<label class="gp-op ${v ? 'on' : ''} ${c < 0 ? 'neg' : ''}" title="${esc(d)}">${mx > 1 ? `<select data-gp="${j}" data-gpk="${esc(n)}">${Array.from({ length: mx + 1 }, (_, x) => `<option value="${x}" ${x === v ? 'selected' : ''}>${x ? '×' + x : '—'}</option>`).join('')}</select>` : `<input type="checkbox" data-gp="${j}" data-gpk="${esc(n)}" ${v ? 'checked' : ''}>`}
+          <span class="gp-n"><b>${esc(n)}</b> <span class="gp-c">${n === 'Conjurador' ? 'magia + 1' : (c > 0 ? '+' : c < 0 ? '–' : '') + Math.abs(c)} PM</span>${src ? ` <small>${src}</small>` : ''}<small class="gp-d">${esc(d)}</small></span></label>`; }).join('')}</div>
+      ${+g.Elemental ? `<label class="gp-extra">Tipo do dano elemental <select data-gp="${j}" data-gpk="elem">${GP_ELEM.map(t => `<option ${(g.elem || 'fogo') === t ? 'selected' : ''}>${t}</option>`).join('')}</select></label>` : ''}
+      ${+g.Conjurador ? `<label class="gp-extra">Magia <input data-gp="${j}" data-gpk="conjMagia" value="${esc(g.conjMagia || '')}" placeholder="ex.: Bola de Fogo"></label><label class="gp-extra">Custo da magia (PM) <input type="number" min="0" data-gp="${j}" data-gpk="conjPm" value="${+g.conjPm || 0}"></label>` : ''}
+      <p class="muted pequeno">Custo mínimo 1 PM. Você não pode gastar em golpes pessoais, na mesma rodada, mais PM do que seu nível. Ao subir de nível, pode remontar o golpe e trocar a arma.</p></details>`;
+  }
   const habAuto = h => HAB_AUTO[norm(h.n).replace(/\s*\(.*$/, '')] || HAB_AUTO[String(h.n || '').toLowerCase().replace(/\s*\(.*$/, '')];
   // leitura do texto de uma habilidade sem preset: sugere os valores ao adicionar
   function lerHabilidade(txt) {
@@ -2436,7 +2566,7 @@
     const passos = pTam + efs.reduce((t, e) => t + e.passos, 0);
     const base = passoDano(base0, passos);
     let fixo = (attrDano ? at[attrDano] : 0) + (+a.bDano || 0) + ef.dano + fxDano + efs.reduce((t, e) => t + (e.attrV || 0), 0);
-    const dados = [...ef.dados];
+    const dados = [...ef.dados, ...fx.dados, ...(aDist ? fx.dadosDist : fx.dadosCC)];
     const nDA = efs.reduce((t, e) => t + e.dadosArma, 0), fb = String(base).match(/^\d*d(\d+)/);
     if (nDA && fb) dados.push(nDA + 'd' + fb[1]);
     efs.forEach(e => { const d = String(e.dano == null ? '' : e.dano).trim(); if (!d || d === '0') return; if (/^[+–-]?\d+$/.test(d)) fixo += num(d); else dados.push(d.replace(/^\+/, '')); });
@@ -2507,7 +2637,7 @@
           const fx = [e.atk ? ['Ataque', sinal(e.atk)] : null, e.base ? ['Dano base', e.base] : null, e.dano && String(e.dano) !== '0' ? ['Dano', /d/.test(e.dano) ? '+' + e.dano : sinal(+e.dano)] : null, e.dadosArma ? ['Dados', '+' + e.dadosArma + ' da arma'] : null, e.passos ? ['Passos', sinal(e.passos)] : null, e.attr ? [e.attr + ' no dano', sinal(e.attrV)] : null, e.attrAtk ? [e.attrAtk + ' no ataque', sinal(e.attrAtkV)] : null, e.attrDano ? ['Atributo', e.attrDano] : null, e.margem ? ['Margem', sinal(e.margem)] : null, e.mult ? ['Crítico', sinal(e.mult)] : null, e.extra ? ['Golpes', '+' + e.extra] : null, e.cadeia ? ['Encadeia', '+' + e.cadeia] : null, e.pm ? ['PM', e.pm] : null].filter(Boolean);
           const fxHtml = fx.length ? fx.map(([k, v]) => `<span class="fx"><small>${esc(k)}</small>${esc(v)}</span>`).join('') : '<span class="fx vazio">sem efeito numérico — use “editar” para definir</span>';
           if (e.auto) return `<div class="hab-atk auto"><div class="ha-top"><span class="ha-nm">${nome}</span><span class="tag">${esc(h.t || '')}</span><span class="tag ok" title="Calculado pelo nível e pelo texto da habilidade">auto</span><span class="ha-acoes">${e.max ? `<select data-h="${j}" data-hx title="Intensidade">${Array.from({ length: e.max + 1 }, (_, x) => `<option value="${x}" ${x === e.x ? 'selected' : ''}>${habAuto(h).rot === 'golpes' ? (x ? '+' + x + ' golpe' + (x > 1 ? 's' : '') : 'nenhum') : x ? '+' + x * (habAuto(h).passoPm || 1) + ' PM' : 'básico'}</option>`).join('')}</select>` : ''}${e.modos ? `<select data-h="${j}" data-hmodo>${e.modos.map(md => `<option ${(h.modo || 'dano') === md ? 'selected' : ''}>${md}</option>`).join('')}</select>` : ''}<button class="lnk pequeno" data-hman="${j}">editar</button><button class="x" data-rmh="${j}" aria-label="Remover"><i class="ic i-x"></i></button></span></div>
-            <div class="ha-fx">${fxHtml}</div>${e.nota ? `<p class="ha-nota">${esc(e.nota)}</p>` : ''}</div>`;
+            <div class="ha-fx">${fxHtml}</div>${e.nota ? `<p class="ha-nota">${esc(e.nota)}</p>` : ''}${e.gp ? gpEditor(h, j) : ''}</div>`;
           const aberto = !fx.length || h.editando;
           return `<div class="hab-atk"><div class="ha-top"><span class="ha-nm">${nome}</span><span class="tag">${esc(h.t || '')}</span><span class="ha-acoes">${habAuto(h) ? `<button class="lnk pequeno" data-hauto="${j}">usar automático</button>` : ''}<button class="lnk pequeno" data-hed="${j}">${aberto ? 'fechar' : 'editar'}</button><button class="x" data-rmh="${j}" aria-label="Remover"><i class="ic i-x"></i></button></span></div>
             <div class="ha-fx">${fxHtml}</div>${h.nota ? `<p class="ha-nota">${esc(h.nota)}</p>` : ''}
@@ -2531,6 +2661,8 @@
       div.querySelector('[data-rmatk]').onclick = () => set(() => { S.ataques.splice(i, 1); });
       div.querySelectorAll('[data-hf]').forEach(el => el.onchange = () => set(() => { const h = S.ataques[i].habs[+el.dataset.h]; h[el.dataset.hf] = el.type === 'number' ? (+el.value || 0) : el.value; h.auto = false; h.mexido = true; }));
       div.querySelectorAll('[data-hx]').forEach(el => el.onchange = () => set(() => { S.ataques[i].habs[+el.dataset.h].x = +el.value; }));
+      div.querySelectorAll('[data-gp]').forEach(el => el.onchange = () => set(() => { const h = S.ataques[i].habs[+el.dataset.gp], k = el.dataset.gpk; h.gp = h.gp || {}; h.gp[k] = el.type === 'checkbox' ? (el.checked ? 1 : 0) : el.type === 'number' || el.tagName === 'SELECT' && k !== 'elem' ? +el.value : el.value; }));
+      div.querySelectorAll('[data-gpdet]').forEach(d => d.ontoggle = () => { const h = S.ataques[i].habs[+d.dataset.gpdet]; if (h) h.gpAberto = d.open; });
       div.querySelectorAll('[data-hmodo]').forEach(el => el.onchange = () => set(() => { S.ataques[i].habs[+el.dataset.h].modo = el.value; }));
       div.querySelectorAll('[data-hauto]').forEach(b => b.onclick = () => set(() => { const h = S.ataques[i].habs[+b.dataset.hauto]; h.auto = true; delete h.x; }));
       div.querySelectorAll('[data-hed]').forEach(b => b.onclick = () => set(() => { const h = S.ataques[i].habs[+b.dataset.hed]; h.editando = !h.editando; }));
@@ -2782,7 +2914,8 @@
     const fx = efTotais().fontes;
     S.equip.itens.forEach(it => { const x = ITENS.find(y => y.n === it.n) || MUNICOES.find(y => y.n === it.n); const f = fx.find(y => y.k === 'i|' + it.n); out.push({ grupo: 'Itens', n: it.n + (it.q > 1 ? ' ×' + it.q : ''), det: x ? [x.cat, x.esp ? x.esp + ' esp.' : ''].filter(Boolean).join(' · ') : '', fx: f ? efxChips(f.mod) : [], on: f ? f.on : true }); });
     S.equip.magicos.forEach(n => { const x = MAGICOS.find(y => y.n === n) || {}; const f = fx.find(y => y.k === 'm|' + n); out.push({ grupo: 'Itens mágicos', n, det: [x.tipo, x.cat].filter(Boolean).join(' · '), fx: f ? efxChips(f.mod) : [], on: f ? f.on : true }); });
-    fx.filter(f => f.tipo === 'x' || f.tipo === 'p').forEach(f => out.push({ grupo: 'Outros efeitos', n: f.n, det: f.tipo === 'p' ? 'prato especial' : 'efeito', fx: efxChips(f.mod), on: f.on }));
+    fx.filter(f => f.tipo === 'c').forEach(f => out.push({ grupo: 'Parceiros', n: f.n, det: f.cat.replace(/^Parceiro /, ''), fx: efxChips(f.mod), on: f.on }));
+    fx.filter(f => f.tipo === 'x' || f.tipo === 'p' || f.tipo === 'h').forEach(f => out.push({ grupo: 'Outros efeitos', n: f.n, det: f.tipo === 'p' ? 'prato especial' : f.tipo === 'h' ? f.cat.toLowerCase() : 'efeito', fx: efxChips(f.mod), on: f.on }));
     return out;
   }
   function fichaEquip() {

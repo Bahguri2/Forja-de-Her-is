@@ -14,6 +14,9 @@ Builder de fichas de personagem para **Tormenta20**, feito por fã. Roda no nave
 - **Origem** com lista, filtro por livro e painel de itens, perícias e benefícios; **ícones** próprios em etapas, classes, perícias e atributos, e um brasão com símbolo para cada raça.
 - **Multiclasse**, distinções e encantos avançados.
 - **Efeitos de itens, comidas e poções**: o bônus fixo entra sozinho na conta (Hidromel uivante +2 de dano, Rondel +1 de Defesa, Condecoração militar com PV temporários…). Cada item tem botão de ativar e de ajustar, e dá para criar efeitos manuais (bênçãos, magias, condições).
+- **Golpe Pessoal** montável dentro do ataque, com custo em PM e efeitos no dano e no crítico.
+- **Parceiros e montarias** (iniciante, veterano, mestre) com os bônus aplicados nos golpes, Defesa, perícias e deslocamento.
+- Efeitos com **dados de dano** e efeitos tirados de **habilidades, poderes e magias** da ficha.
 - **Resistências e imunidades**: redução de dano por tipo, imunidades e bônus em resistências vindos da raça, dos poderes, do Adamante, dos itens e dos efeitos ativos, na tela, na ficha e no PDF.
 - **Devoto fundamentalista** explicado em cartões, com o dogma de cada divindade por classe e o aviso de armas fora do dogma.
 - Ícones desenhados em CSS (nada de emoji, igual no iPhone e no computador).
