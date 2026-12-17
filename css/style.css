@@ -1221,8 +1221,8 @@ input.aj { text-align: center; }
 .gp-op small { letter-spacing: .06em; }
 
 /* ilustrações oficiais de raças e classes (versão completa) */
-.cartao.tem-arte { padding-right: 5.6rem; min-width: 0; overflow: hidden; }
-.cartao-arte { position: absolute; right: .4rem; top: 2rem; width: 5rem; height: calc(100% - 2.4rem); object-fit: cover; object-position: 50% 12%; pointer-events: none; filter: drop-shadow(0 2px 3px rgba(0,0,0,.18)); -webkit-mask-image: linear-gradient(to right, transparent, #000 16%), linear-gradient(to bottom, #000 82%, transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(to right, transparent, #000 16%), linear-gradient(to bottom, #000 82%, transparent); mask-composite: intersect; }
+.cartao.tem-arte { padding-right: 6.1rem; min-width: 0; overflow: hidden; }
+.cartao-arte { --s: 1; position: absolute; bottom: .45rem; object-fit: contain; object-position: center bottom; pointer-events: none; filter: drop-shadow(0 2px 3px rgba(0,0,0,.18)); }
 .cartao.tem-arte > .info, .cartao.tem-arte::after { z-index: 2; }
 .cartao.tem-arte .cartao-ico, .cartao.tem-arte .t, .cartao.tem-arte .s { position: relative; z-index: 1; }
 .cartao.tem-arte .t { text-shadow: 0 0 3px var(--papel), 0 0 6px var(--papel), 0 0 10px var(--papel); }
@@ -1235,8 +1235,8 @@ input.aj { text-align: center; }
   .rc-topo.com-arte { grid-template-columns: 1fr; }
   .rc-arte { height: 15rem; }
   .arte-lado { width: 8rem; height: 11rem; }
-  .cartao.tem-arte { padding-right: 4rem; }
-  .cartao-arte { width: 3.6rem; opacity: .9; }
+  .cartao.tem-arte { padding-right: 4.4rem; }
+  .cartao-arte { --s: .68; opacity: .9; }
 }
 
 /* caminho do arcanista e linhagens */

@@ -133,7 +133,17 @@
   const arteFig = (t, n, cls = '') => { const s = arteSrc(t, n); return s ? `<figure class="arte ${cls}"><img src="${esc(s)}" alt="Ilustração: ${esc(n)}" loading="lazy"></figure>` : ''; };
   // versão pública: a arte só aparece no painel de informação (ícone "i"), não nos cartões nem no painel da escolha
   const arteFora = (t, n) => ARTE.soDetalhes ? '' : arteSrc(t, n);
-  const arteCard = (t, n) => { const s = arteFora(t, n); return s ? `<img class="cartao-arte" src="${esc(s)}" alt="" loading="lazy">` : ''; };
+  // arte do cartão sem cortes: cada imagem ganha o mesmo "peso" visual (área parecida), pela proporção dela,
+  // ancorada embaixo e centralizada numa coluna fixa à direita
+  const ARTE_H = 7.2, ARTE_COL = 5.6, ARTE_AREA = .655 * ARTE_H * ARTE_H;
+  const arteCard = (t, n) => {
+    const s = arteFora(t, n); if (!s) return '';
+    const mapa = (ARTE.ar || {})[t] || {}, ar = mapa[n] || mapa[String(n).replace(/\s*\(.*$/, '')] || .655;
+    let h = Math.min(ARTE_H, Math.sqrt(ARTE_AREA / ar)), w = h * ar;
+    if (w > ARTE_COL) { w = ARTE_COL; h = w / ar; }
+    const r = (ARTE_COL - w) / 2, f = x => x.toFixed(2);
+    return `<img class="cartao-arte" src="${esc(s)}" alt="" loading="lazy" style="width:calc(var(--s) * ${f(w)}rem);height:calc(var(--s) * ${f(h)}rem);right:calc(.4rem + var(--s) * ${f(r)}rem)">`;
+  };
   const icoRaca = (n, cls = '') => {
     const s = String(n || '?'), g = GLIFO_RACA[s] || GLIFO_RACA[s.replace(/\s*\(.*$/, '')];
     let h = 0; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) % 360;
