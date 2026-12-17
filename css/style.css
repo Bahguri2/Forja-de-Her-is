@@ -105,7 +105,11 @@ h4 { font-family: var(--texto); font-weight: 700; font-size: .72rem; text-transf
 .atalho { background: none; border: 0; cursor: pointer; padding: .45rem .55rem; font-size: .68rem; font-weight: 800; text-transform: uppercase; letter-spacing: .14em; color: var(--tinta); position: relative; }
 .atalho::before { content: '['; margin-right: .35em; color: var(--cinza); font-weight: 400; }
 .atalho::after { content: ']'; margin-left: .35em; color: var(--cinza); font-weight: 400; }
-.atalho:hover, .atalho.ativa { color: var(--rubro); }
+.atalho:hover { color: var(--rubro); }
+/* atalho ativo: bloco vermelho cheio, para deixar claro em que tela você está */
+.atalho.ativa { color: var(--sobre-rubro); background: var(--rubro); box-shadow: 0 2px 0 color-mix(in srgb, var(--rubro) 55%, #000); }
+.atalho.ativa::before, .atalho.ativa::after { color: currentColor; opacity: .55; }
+.atalho:focus-visible { outline: 2px solid var(--rubro); outline-offset: 2px; }
 .icone { width: 36px; height: 36px; display: grid; place-items: center; background: none; border: 1px solid var(--linha-suave); border-radius: 50%; cursor: pointer; color: var(--tinta); }
 .icone:hover { border-color: var(--tinta); }
 .icone svg { width: 18px; height: 18px; }
@@ -1413,3 +1417,5 @@ input.aj { text-align: center; }
 .eso-fx li span { display: block; color: var(--tinta-2); font-size: .76rem; }
 .eso-op { margin: .4rem 0; }
 .eso-op label { display: grid; gap: .2rem; }
+.g-ir { display: none; }
+@media (max-width: 860px) { .g-ir { display: block; } }

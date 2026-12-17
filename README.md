@@ -22,6 +22,8 @@ Builder de fichas de personagem para **Tormenta20**, feito por fã. Roda no nave
 - **Parceiros e montarias** (iniciante, veterano, mestre) com os bônus aplicados nos golpes, Defesa, perícias e deslocamento.
 - Efeitos com **dados de dano** e efeitos tirados de **habilidades, poderes e magias** da ficha.
 - **Raças de Ameaças de Arton e Bestiário de Arton** (33 novas, como Orc, Hobgoblin, Centauro, Kallyanach, Kobolds, Moreau, Golem desperto, Elfo-do-gelo, Lâmia e Vampiro), com as escolhas de cada uma (herança do moreau, chassi, fonte de energia e tamanho do golem, bênçãos do kallyanach e do vampiro, talentos dos kobolds) aplicadas nos atributos, tamanho e deslocamento. Também a **Besta de carga** (novo tipo de parceiro, soma espaços de carga) e os parceiros especiais e montarias das Tabelas A-2, com bônus de deslocamento e dano extra aplicados.
+- **Armadura e magia arcana**: teste de Misticismo (CD 20 + custo em PM, com penalidade de armadura) avisado na aba Magias e em cada magia dos Ataques, com as exceções do Bardo em armadura leve, Magia Discreta e Encouraçado Místico.
+- **Armas naturais** das raças (garras, chifres, mordida, cascos) viram ataque com um clique.
 - **Crítico** com chance e dano médio em cada golpe, e o poder **Destruidor** na média de dano.
 - Ataques por **resistência do alvo** (CD, custo, área), CD de cada magia, melhorias em itens esotéricos e realocação dos treinos de perícia (contribuição de ViniMata).
 - **Resistências e imunidades**: redução de dano por tipo, imunidades e bônus em resistências vindos da raça, dos poderes, do Adamante, dos itens e dos efeitos ativos, na tela, na ficha e no PDF.
