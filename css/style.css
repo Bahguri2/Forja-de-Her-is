@@ -777,7 +777,7 @@ ul.apr b { color: var(--rubro); margin-right: .25rem; }
 .ico { width: 1.15em; height: 1.15em; flex: none; vertical-align: -.2em; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .ico.mini { width: 1em; height: 1em; margin-right: .25rem; }
 .ico.brasao { stroke: none; }
-.ico.brasao .b-fundo { fill: hsl(var(--h) 45% 38%); stroke: color-mix(in srgb, var(--tinta) 35%, transparent); stroke-width: .8; }
+.ico.brasao .b-fundo { fill: var(--rubro); stroke: color-mix(in srgb, var(--tinta) 35%, transparent); stroke-width: .8; }
 .ico.brasao text { fill: #fff; font: 800 8.4px/1 var(--display, sans-serif); letter-spacing: -.02em; }
 .etapa .num { display: flex; align-items: center; gap: .3rem; }
 .etapa .et-ico { width: .8rem; height: .8rem; opacity: .8; }
