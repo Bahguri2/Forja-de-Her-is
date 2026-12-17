@@ -16,7 +16,7 @@ Builder de fichas de personagem para **Tormenta20**, feito por fã. Roda no nave
 - **Efeitos de itens, comidas e poções**: o bônus fixo entra sozinho na conta (Hidromel uivante +2 de dano, Rondel +1 de Defesa, Condecoração militar com PV temporários…). Cada item tem botão de ativar e de ajustar, e dá para criar efeitos manuais (bênçãos, magias, condições).
 - **Arcanista com caminhos**: Bruxo (foco), Feiticeiro (linhagens Dracônica, Feérica, Rubra e Abençoada, com heranças) e Mago (grimório e magias memorizadas), cada um com atributo-chave, magias conhecidas e efeitos próprios na ficha.
 - **Magias** em cartões por círculo, com CD, dano médio e aprimoramentos. Na aba Ataques, cada magia é conjurada com os aprimoramentos escolhidos (os de "aumenta" podem ser repetidos), mostrando custo final, limite de PM, CD e dano. Toque Chocante e similares viram golpe com arma + magia, e Arma Mágica, Bênção, Oração e outras magias de combate entram nos golpes.
-- **Ilustrações** oficiais de raças e classes no painel de informação (ícone "i").
+- **Ilustrações** oficiais de raças e classes nos cartões, no painel da escolha e no painel de informação (ícone "i").
 - **Esotéricos** com painel próprio no equipamento: o item em punho aplica sozinho os efeitos nas magias (CD, limite de PM, dados extras, redução de custo).
 - **Golpe Pessoal** montável dentro do ataque, com custo em PM e efeitos no dano e no crítico.
 - **Parceiros e montarias** (iniciante, veterano, mestre) com os bônus aplicados nos golpes, Defesa, perícias e deslocamento.
