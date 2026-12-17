@@ -1219,3 +1219,22 @@ input.aj { text-align: center; }
 .gp-op { font-weight: 400; color: var(--tinta); font-family: inherit; }
 .gp-n b { font-weight: 800; }
 .gp-op small { letter-spacing: .06em; }
+
+/* ilustrações oficiais de raças e classes (versão completa) */
+.cartao.tem-arte { padding-right: 5.6rem; min-width: 0; overflow: hidden; }
+.cartao-arte { position: absolute; right: .35rem; bottom: .2rem; top: .35rem; width: 5rem; height: calc(100% - .55rem); object-fit: contain; object-position: center bottom; pointer-events: none; filter: drop-shadow(0 2px 3px rgba(0,0,0,.18)); }
+.cartao.tem-arte > .info, .cartao.tem-arte::after { z-index: 2; }
+.cartao.tem-arte .cartao-ico, .cartao.tem-arte .t, .cartao.tem-arte .s { position: relative; z-index: 1; }
+.cartao.tem-arte .t { text-shadow: 0 0 3px var(--papel), 0 0 6px var(--papel), 0 0 10px var(--papel); }
+.arte { margin: 0; }
+.arte img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: center bottom; filter: drop-shadow(0 6px 10px rgba(0,0,0,.22)); }
+.rc-topo.com-arte { grid-template-columns: minmax(9rem, 13rem) 1.3fr 1fr; }
+.rc-arte { align-self: stretch; height: 18rem; background: radial-gradient(ellipse at 50% 85%, var(--papel-2), transparent 70%); }
+.arte-lado { float: right; width: 11rem; height: 15rem; margin: 0 0 .6rem 1rem; }
+@media (max-width: 760px) {
+  .rc-topo.com-arte { grid-template-columns: 1fr; }
+  .rc-arte { height: 15rem; }
+  .arte-lado { width: 8rem; height: 11rem; }
+  .cartao.tem-arte { padding-right: 3.2rem; }
+  .cartao-arte { width: 3.6rem; opacity: .9; }
+}

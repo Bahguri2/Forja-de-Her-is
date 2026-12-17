@@ -127,6 +127,11 @@
     'Salamandra': 'M12 21c-4 0-6.5-2.8-6.5-6.2 0-3.5 2.5-5 3.5-8.3 1.5 1.5 2 3 2 4.5 1-2 2.5-4.5 2-8 3.5 2.5 5.5 6.5 5.5 11.8 0 3.4-2.5 6.2-6.5 6.2z',
     'Vampiro': 'M2 8.5c2 0 3 1 4 3 1-2 3-2 4-1l2-3 2 3c1-1 3-1 4 1 1-2 2-3 4-3-1 4-3 7-6 8l-4 3-4-3c-3-1-5-4-6-8z'
   };
+  // ilustrações oficiais (só na versão completa; na pública T20_ARTE vem vazio)
+  const ARTE = window.T20_ARTE || { raca: {}, classe: {} };
+  const arteSrc = (t, n) => (ARTE[t] || {})[n] || (ARTE[t] || {})[String(n).replace(/\s*\(.*$/, '')] || '';
+  const arteFig = (t, n, cls = '') => { const s = arteSrc(t, n); return s ? `<figure class="arte ${cls}"><img src="${esc(s)}" alt="Ilustração: ${esc(n)}" loading="lazy"></figure>` : ''; };
+  const arteCard = (t, n) => { const s = arteSrc(t, n); return s ? `<img class="cartao-arte" src="${esc(s)}" alt="" loading="lazy">` : ''; };
   const icoRaca = (n, cls = '') => {
     const s = String(n || '?'), g = GLIFO_RACA[s] || GLIFO_RACA[s.replace(/\s*\(.*$/, '')];
     let h = 0; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) % 360;
@@ -984,7 +989,7 @@
   }
   function racaInfo(r) {
     const lo = LORE.racas[chaveRaca(r)];
-    return `${X.descricoes.racas[r.n] ? `<p class="lead">${esc(X.descricoes.racas[r.n])}</p>` : ''}
+    return `${arteFig('raca', r.n, 'arte-lado')}${X.descricoes.racas[r.n] ? `<p class="lead">${esc(X.descricoes.racas[r.n])}</p>` : ''}
       ${chips([['Atributos', esc(txtAttr(r))], ['Tamanho', esc(r.size)], ['Deslocamento', r.speed + 'm'], r.devocao ? ['Devoção', esc(r.devocao)] : null])}
       <h4 class="sub">Habilidades de raça</h4>${habCards(habsRaca(r))}
       ${acord('História e costumes' + (lo && lo.p ? ` <span class="pg">Tormenta20 p. ${lo.p}</span>` : ''), loreHtml(lo, [['hist', 'Origem e história'], ['cost', 'Costumes e sociedade'], ['aventura', 'Como aventureiros']]), true)}
@@ -998,7 +1003,7 @@
     const bons = ATTR_IDS.filter(a => at[a] > 0);
     const combina = CLASSES.filter(c => ATTR_CLASSE[c.n] && (bons.includes(ATTR_CLASSE[c.n]) || (r.free && !(r.free.except || []).includes(ATTR_CLASSE[c.n]) && !bons.length))).map(c => c.n);
     const resumoLore = lo && lo.hist ? String(lo.hist).split(/(?<=\.)\s/)[0] : '';
-    return `<div class="rc-topo">
+    return `<div class="rc-topo${arteSrc('raca', r.n) ? ' com-arte' : ''}">${arteFig('raca', r.n, 'rc-arte')}
         <div class="rc-id">
           <div class="rc-nome">${icoRaca(r.n, 'rc-brasao')}<span>${esc(r.n)} ${fonteTag(r.src, r.p)}</span></div>
           ${X.descricoes.racas[r.n] ? `<p class="rc-lead">${esc(X.descricoes.racas[r.n])}</p>` : resumoLore ? `<p class="rc-lead">${esc(resumoLore)}</p>` : ''}
@@ -1026,7 +1031,7 @@
   function classeInfo(c, curto) {
     const lo = LORE.classes[c.n], hs = habsClasse(c);
     const cp = POWERS.filter(p => p.tipo === 'Classe' && p.cls === c.n && on(p.src));
-    return `${X.descricoes.classes[c.n] ? `<p class="lead">${esc(X.descricoes.classes[c.n])}</p>` : ''}
+    return `${arteFig('classe', c.n, 'arte-lado')}${X.descricoes.classes[c.n] ? `<p class="lead">${esc(X.descricoes.classes[c.n])}</p>` : ''}
       ${chips([['Vida', `${c.pv} + Con · +${c.pvl}/nível`], ['Mana', `${c.pm}/nível`], c.magic ? ['Magias', esc(c.magic.tipo)] : null, ['Proficiências', esc(c.prof.join(', ') || 'básicas')]])}
       <div class="ficha-mini">
         <div><h5>Perícias da classe</h5><p>${esc(c.fixed.map(f => Array.isArray(f) ? f.join(' ou ') : f).join(', '))} <span class="muted">+ ${c.choose} à escolha</span></p><p class="pequeno muted">${esc(c.list.join(' · '))}</p></div>
@@ -1672,7 +1677,7 @@
     const r = raca();
     m.innerHTML = `<h2>Raça</h2>
       <div class="painel"><div class="faixa">Escolha sua raça</div><div id="cRaca" style="margin-bottom:.8rem"></div>
-        <div class="cartoes">${RACAS.filter(x => on(x.src)).map(x => `<button class="cartao ${S.raca === x.n ? 'sel' : ''}" data-raca="${esc(x.n)}">${info('raca', x.n)}<span class="cartao-ico">${icoRaca(x.n)}</span><div class="t">${esc(x.n)}</div><div class="s">${esc(txtAttr(x))}</div><div class="s">${fonteTag(x.src, x.p)}</div></button>`).join('')}</div>
+        <div class="cartoes">${RACAS.filter(x => on(x.src)).map(x => `<button class="cartao ${S.raca === x.n ? 'sel' : ''}${arteSrc('raca', x.n) ? ' tem-arte' : ''}" data-raca="${esc(x.n)}">${arteCard('raca', x.n)}${info('raca', x.n)}<span class="cartao-ico">${icoRaca(x.n)}</span><div class="t">${esc(x.n)}</div><div class="s">${esc(txtAttr(x))}</div><div class="s">${fonteTag(x.src, x.p)}</div></button>`).join('')}</div>
       </div><div id="detRaca"></div>`;
     combo(m.querySelector('#cRaca'), {
       placeholder: 'Buscar raça…', valor: '',
@@ -1826,7 +1831,7 @@
     const c = classe();
     m.innerHTML = `<h2>Classe</h2>
       <div class="painel"><div class="faixa">Escolha sua classe</div>
-        <div class="cartoes">${CLASSES.filter(x => on(x.src)).map(x => `<button class="cartao ${S.classe === x.n ? 'sel' : ''}" data-cls="${esc(x.n)}">${info('classe', x.n)}<span class="cartao-ico">${icoClasse(x.n)}</span><div class="t">${esc(x.n)}</div><div class="s">PV ${x.pv}+Con (+${x.pvl}/nível) · PM ${x.pm}/nível</div><div class="s">${fonteTag(x.src, x.p)}</div></button>`).join('')}</div></div>
+        <div class="cartoes">${CLASSES.filter(x => on(x.src)).map(x => `<button class="cartao ${S.classe === x.n ? 'sel' : ''}${arteSrc('classe', x.n) ? ' tem-arte' : ''}" data-cls="${esc(x.n)}">${arteCard('classe', x.n)}${info('classe', x.n)}<span class="cartao-ico">${icoClasse(x.n)}</span><div class="t">${esc(x.n)}</div><div class="s">PV ${x.pv}+Con (+${x.pvl}/nível) · PM ${x.pm}/nível</div><div class="s">${fonteTag(x.src, x.p)}</div></button>`).join('')}</div></div>
       <div id="detCls"></div>`;
     m.querySelectorAll('[data-cls]').forEach(b => b.onclick = () => set(() => { if (S.classe !== b.dataset.cls) { S.classe = b.dataset.cls; S.variante = ''; S.per.fixo = {}; S.per.classe = []; S.magias = []; } }));
     if (!c) return;
