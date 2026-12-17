@@ -17,6 +17,7 @@ Builder de fichas de personagem para **Tormenta20**, feito por fã. Roda no nave
 - **Golpe Pessoal** montável dentro do ataque, com custo em PM e efeitos no dano e no crítico.
 - **Parceiros e montarias** (iniciante, veterano, mestre) com os bônus aplicados nos golpes, Defesa, perícias e deslocamento.
 - Efeitos com **dados de dano** e efeitos tirados de **habilidades, poderes e magias** da ficha.
+- **Raças de Ameaças de Arton e Bestiário de Arton** (33 novas, como Orc, Hobgoblin, Centauro, Kallyanach, Kobolds, Moreau, Golem desperto, Elfo-do-gelo, Lâmia e Vampiro), com as escolhas de cada uma (herança do moreau, chassi, fonte de energia e tamanho do golem, bênçãos do kallyanach e do vampiro, talentos dos kobolds) aplicadas nos atributos, tamanho e deslocamento. Também a **Besta de carga** (novo tipo de parceiro, soma espaços de carga) e os parceiros especiais e montarias das Tabelas A-2, com bônus de deslocamento e dano extra aplicados.
 - **Crítico** com chance e dano médio em cada golpe, e o poder **Destruidor** na média de dano.
 - Ataques por **resistência do alvo** (CD, custo, área), CD de cada magia, melhorias em itens esotéricos e realocação dos treinos de perícia (contribuição de ViniMata).
 - **Resistências e imunidades**: redução de dano por tipo, imunidades e bônus em resistências vindos da raça, dos poderes, do Adamante, dos itens e dos efeitos ativos, na tela, na ficha e no PDF.
@@ -29,5 +30,5 @@ Builder de fichas de personagem para **Tormenta20**, feito por fã. Roda no nave
 ## Sobre o conteúdo
 Esta é a versão pública. As regras aparecem como **resumos curtos**, com a página do livro de onde vêm, para quem já tem os livros consultar o texto completo. Números, nomes e pré-requisitos seguem os livros, e os cálculos são os mesmos.
 
-Tormenta20, Heróis de Arton, Deuses de Arton e Atlas de Arton © Jambô Editora. Ferramenta de fã, gratuita e sem fins comerciais, sem vínculo com a editora. Apoie comprando os livros.
+Tormenta20, Heróis de Arton, Deuses de Arton, Atlas de Arton, Ameaças de Arton e Bestiário de Arton © Jambô Editora. Ferramenta de fã, gratuita e sem fins comerciais, sem vínculo com a editora. Apoie comprando os livros.
  

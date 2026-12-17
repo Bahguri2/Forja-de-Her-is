@@ -2,7 +2,9 @@
 (function () {
   'use strict';
   const B = window.T20_BASE, L = window.T20_LIVROS, X = window.T20_EXTRA, C4 = X.cap4, T = window.T20_CORE;
-  const FONTES = { T20: 'Livro Básico', HdA: 'Heróis de Arton', DdA: 'Deuses de Arton', AdA: 'Atlas de Arton', DB199: 'Dragão Brasil 199', DB204: 'Dragão Brasil 204' };
+  const AM = window.T20_AMEACAS || { racas: [], parceirosEsp: [] };
+  AM.racas.forEach(r => { if (!B.RACAS.some(x => x.n === r.n)) B.RACAS.push(r); });
+  const FONTES = { T20: 'Livro Básico', HdA: 'Heróis de Arton', DdA: 'Deuses de Arton', AdA: 'Atlas de Arton', AmA: 'Ameaças de Arton', BdA: 'Bestiário de Arton', DB199: 'Dragão Brasil 199', DB204: 'Dragão Brasil 204' };
   // ------------------------------------------------------------------ ícones (SVG próprios, traço)
   const _c = (x, y, r) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`;
   const GLIFO = {
@@ -179,9 +181,9 @@
   // ------------------------------------------------------------------ estado
   const NOVO = () => ({
     v: 3, nome: '', jogador: '', conceito: '', nivel: 1, divindade: '', livre: true,
-    fontes: { T20: true, HdA: true, DdA: true, AdA: true, DB199: true, DB204: true },
+    fontes: { T20: true, HdA: true, DdA: true, AdA: true, AmA: true, BdA: true, DB199: true, DB204: true },
     opc: {}, // regras opcionais ligadas
-    raca: '', racaLivre: [], racaAberta: {}, heranca: '', tamanho: '', duende: { nat: '', natAttr: '', tam: '', dons: [], presentes: [] },
+    raca: '', racaLivre: [], racaAberta: {}, racaOpc: {}, heranca: '', tamanho: '', duende: { nat: '', natAttr: '', tam: '', dons: [], presentes: [] },
     origem: '', origemBen: ['', ''],
     classe: '', variante: '', multiNiveis: {}, distincao: '', fundamentalista: false, fundDogma: '',
     attrModo: 'pontos', pontos: 10, rolMetodo: 'rolagem', rol: { FOR: 10, DES: 10, CON: 10, INT: 10, SAB: 10, CAR: 10 },
@@ -213,6 +215,7 @@
     ['attr', 'per'].forEach(k => { o.ajustes[k] = o.ajustes[k] || {}; });
     if (!j.v || j.v < 2) o.livre = true;
     (o.equip.itens || []).forEach(it => { if (!it.mel) it.mel = []; if (!it.enc) it.enc = []; if (it.mat == null) it.mat = ''; if (it.ativo == null) it.ativo = true; if (it.magia == null) it.magia = ''; });
+    if (!o.racaOpc || typeof o.racaOpc !== 'object') o.racaOpc = {};
     o.v = 3; return o;
   }
   function salvar() { try { localStorage.setItem('forja-t20', JSON.stringify(S)); } catch (e) { /* ignora */ } }
@@ -258,11 +261,20 @@
     if (S.attrModo === 'rolagem') return S.rolMetodo === 'nimb' ? CONV_NIMB(+S.rol[a] || 0) : CONV(+S.rol[a] || 0);
     return +S.base[a] || 0;
   }
+  // escolhas de raça dos livros de ameaças (herança do moreau, chassi do golem, bênçãos...)
+  function racaEscolhidas(r) {
+    r = r || raca(); if (!r || !r.opcoes) return [];
+    return r.opcoes.flatMap(g => (S.racaOpc[g.k] || []).slice(0, g.n).map(n => g.itens.find(i => i.n === n)).filter(Boolean).map(i => ({ ...i, grupo: g.t })));
+  }
+  // nomes das habilidades de raça para a ficha (raças dos livros de ameaças têm o texto inteiro nos feats)
+  const featsFicha = r => (['AmA', 'BdA'].includes(r.src) ? r.feats.map(f => f.split(':')[0]) : r.feats).concat(racaEscolhidas(r).map(i => `${i.grupo}: ${i.n}`));
+  function freeRaca(r) { r = r || raca(); if (!r) return null; const o = racaEscolhidas(r).find(i => i.free); return o ? o.free : r.free || null; }
   function bonusRaca() {
     const r = raca(), b = Object.fromEntries(ATTR_IDS.map(a => [a, 0]));
     if (!r) return b;
     Object.entries(r.attr || {}).forEach(([a, v]) => { const d = (opc('racasAbertas') && S.racaAberta[a]) || a; b[d] += v; });
-    if (r.free) S.racaLivre.slice(0, r.free.n).forEach(a => { if (a) b[a] += r.free.v; });
+    const fr = freeRaca(r); if (fr) S.racaLivre.slice(0, fr.n).forEach(a => { if (a) b[a] += fr.v; });
+    racaEscolhidas(r).forEach(i => Object.entries(i.attr || {}).forEach(([a, v]) => { b[a] += v; }));
     if (r.duende) {
       const d = S.duende;
       if (d.nat === 'Animal' && d.natAttr) b[d.natAttr] += 1;
@@ -379,7 +391,7 @@
     { n: 'Enorme', furt: -5, man: 5, passos: 1, esp: '4,5m', arma: 'armas aumentadas (+1 passo de dano)' },
     { n: 'Colossal', furt: -10, man: 10, passos: 2, esp: '9m', arma: 'armas gigantes (+2 passos de dano)' }
   ];
-  function tamanhoRaca() { const r = raca(); if (r && r.duende && S.duende.tam) return S.duende.tam; return (r && r.size) || 'Médio'; }
+  function tamanhoRaca() { const r = raca(); if (r && r.duende && S.duende.tam) return S.duende.tam; const op = racaEscolhidas(r).filter(i => i.size).pop(); return (op && op.size) || (r && r.size) || 'Médio'; }
   function tamanho() { return TAMANHOS.find(t => t.n === (S.tamanho || tamanhoRaca())) || TAMANHOS[2]; }
   function bonusPericiaRaca(nome) {
     const r = raca(); if (!r) return 0;
@@ -394,6 +406,7 @@
     let t = c.pv + at.CON;
     for (let L = 2; L <= S.nivel; L++) t += (classePorNome(classeDoNivel(L)) || c).pvl + at.CON; // 1º nível de nova classe dá PV de nível subsequente
     if (r.pvBonus) t += r.pvBonus[0] + (S.nivel - 1) * r.pvBonus[1];
+    if (r.pvNivel) t += r.pvNivel * S.nivel;
     t += complMods().pvNivel * S.nivel + complMods().pv + efTotais().pv + efeitosFicha().pv + ajuste('pv');
     return Math.max(t, 1);
   }
@@ -527,7 +540,7 @@
   // e podem ser preenchidos à mão no editor do item.
   const TIPOS_DANO = ['ácido', 'corte', 'eletricidade', 'essência', 'fogo', 'frio', 'impacto', 'luz', 'perfuração', 'psíquico', 'trevas'];
   const ATTR_NOMES = { 'Força': 'FOR', 'Destreza': 'DES', 'Constituição': 'CON', 'Inteligência': 'INT', 'Sabedoria': 'SAB', 'Carisma': 'CAR' };
-  const EFX_VAZIO = () => ({ atk: 0, atkCC: 0, atkDist: 0, atkDes: 0, dano: 0, danoCC: 0, danoDist: 0, danoDes: 0, def: 0, pv: 0, pvTemp: 0, pm: 0, pmTemp: 0, desl: 0, attr: {}, per: {}, rd: {}, imun: [], resist: {}, dados: [], dadosCC: [], dadosDist: [], notas: [] });
+  const EFX_VAZIO = () => ({ atk: 0, atkCC: 0, atkDist: 0, atkDes: 0, dano: 0, danoCC: 0, danoDist: 0, danoDes: 0, def: 0, pv: 0, pvTemp: 0, pm: 0, pmTemp: 0, desl: 0, carga: 0, attr: {}, per: {}, rd: {}, imun: [], resist: {}, dados: [], dadosCC: [], dadosDist: [], notas: [] });
   const nEf = s => +String(s).replace(',', '.').replace(/[–−]/, '-') || 0;
   const RES3 = ['Fortitude', 'Reflexos', 'Vontade'];
   function listaNomes(s) { return String(s).split(/,\s*|\s+e\s+/).map(x => x.trim()).filter(Boolean); }
@@ -621,6 +634,20 @@
     { n: 'Gorlogg', mont: 'Grande', d: 'Besta primitiva dos mais selvagens.', f: nv => pf({ desl: mudaDesl(nv === 2 ? 15 : 12), dadosCC: [['1d6', '1d10', '2d8'][nv]], notas: ['montaria; dano extra 1× por rodada'] }) },
     { n: 'Trobo', mont: 'Grande', d: 'Animal de carga e tração.', f: nv => { const r = [1, 2, 5][nv]; return pf({ desl: mudaDesl(nv ? 12 : 9), per: { Fortitude: r, Reflexos: r, Vontade: r }, notas: ['montaria: +1 ação de movimento por turno (só deslocar)'] }); } }
   ];
+  // Besta de carga (novo tipo, Ameaças de Arton) e parceiros especiais / montarias das Tabelas A-2
+  if (AM.bestaDeCarga) PARCEIROS.push({ n: 'Besta de carga', src: 'AmA', d: AM.bestaDeCarga.d + ' (Ameaças de Arton, p. ' + AM.bestaDeCarga.p + ')', f: nv => pf({ carga: AM.bestaDeCarga.esp[nv], notas: [`carrega ${AM.bestaDeCarga.esp[nv]} espaços de itens`] }) });
+  function parcEsp(o, nv) {
+    if (!o.d) return pf({ notas: [`benefícios na descrição da criatura (${FONTES[o.src]}, p. ${o.p})`] });
+    const nivs = o.d.split(/\s*(?:Veterano|Mestre):\s*/).map(t => t.replace(/^Iniciante:\s*/, '').trim()), ate = nivs.slice(0, nv + 1).join(' ');
+    const e = pf({ notas: nivs.slice(0, nv + 1).map((t, k) => (k ? NV_PARC[k] + ': ' : '') + t) });
+    let m, ds = [...ate.matchAll(/deslocamento (?:muda para|é) (\d+)m/g)].pop(); if (ds && /[Mm]ontaria/.test(o.tipo)) e.desl = mudaDesl(+ds[1]);
+    const dd = [...ate.matchAll(/\+(\d+d\d+) (?:em (?:uma )?rolage(?:m|ns) de dano corpo a corpo|nas? rolage(?:m|ns) de dano corpo a corpo)|bônus (?:em|nas) rolage(?:m|ns) de dano(?: corpo a corpo)? muda para \+(\d+d\d+)/g)].pop();
+    if (dd) e.dadosCC = [dd[1] || dd[2]];
+    if ((m = [...ate.matchAll(/\+(\d) na Defesa|bônus na Defesa muda para \+(\d)/g)].pop()) && !/quando|enquanto/i.test(ate.split(m[0])[0].split('.').pop())) e.def = +(m[1] || m[2]);
+    return e;
+  }
+  (AM.parceirosEsp || []).filter(o => !PARCEIROS.some(y => y.n === o.n)).forEach(o => { const mt = (o.tipo.match(/[Mm]ontaria \(([^)]+)\)/) || [])[1];
+    PARCEIROS.push({ n: o.n, src: o.src, esp: true, mont: mt && !/^Especial|^Besta/.test(o.tipo) ? mt : '', d: `${o.tipo}${o.req ? ' — ' + o.req : ''} · ${FONTES[o.src]}, p. ${o.p}.`, f: nv => parcEsp(o, nv) }); });
   const parceiroNome = (x, i) => (x.nome || x.tipo) + ((S.parceiros || []).filter((y, j) => j < i && (y.nome || y.tipo) === (x.nome || x.tipo)).length ? ' ' + (i + 1) : '');
   const limiteParceiros = () => S.nivel >= 17 ? 3 : S.nivel >= 5 ? 2 : 1;
   const efxChave = (tipo, n) => tipo + '|' + n;
@@ -652,7 +679,7 @@
     return out;
   }
   // edições do usuário: números substituem; perícias/RD/resistências/imunidades vêm como texto
-  const EFX_NUM = ['atk', 'atkCC', 'atkDist', 'atkDes', 'dano', 'danoCC', 'danoDist', 'danoDes', 'def', 'pv', 'pvTemp', 'pm', 'pmTemp', 'desl'];
+  const EFX_NUM = ['atk', 'atkCC', 'atkDist', 'atkDes', 'dano', 'danoCC', 'danoDist', 'danoDes', 'def', 'pv', 'pvTemp', 'pm', 'pmTemp', 'desl', 'carga'];
   function aplicaEdicao(base, ed) {
     const e = JSON.parse(JSON.stringify(base)); if (!ed) return e;
     EFX_NUM.forEach(k => { if (ed[k] !== undefined && ed[k] !== '') e[k] = nEf(ed[k]); });
@@ -698,7 +725,7 @@
     if (e.atk) o.push(`${s(e.atk)} ataque`); if (e.atkCC) o.push(`${s(e.atkCC)} ataque corpo a corpo`); if (e.atkDist) o.push(`${s(e.atkDist)} ataque à distância`); if (e.atkDes) o.push(`${s(e.atkDes)} ataque desarmado`);
     if (e.dano) o.push(`${s(e.dano)} dano`); if (e.danoCC) o.push(`${s(e.danoCC)} dano corpo a corpo`); if (e.danoDist) o.push(`${s(e.danoDist)} dano à distância`); if (e.danoDes) o.push(`${s(e.danoDes)} dano desarmado`);
     if (e.def) o.push(`${s(e.def)} Defesa`); if (e.pv) o.push(`${s(e.pv)} PV`); if (e.pvTemp) o.push(`${e.pvTemp} PV temporários`); if (e.pm) o.push(`${s(e.pm)} PM`); if (e.pmTemp) o.push(`${e.pmTemp} PM temporários`);
-    if (e.desl) o.push(`${s(e.desl)}m deslocamento`);
+    if (e.desl) o.push(`${s(e.desl)}m deslocamento`); if (e.carga) o.push(`${s(e.carga)} espaços de carga`);
     Object.entries(e.attr).forEach(([k, v]) => o.push(`${s(v)} ${k}`));
     Object.entries(e.per).forEach(([k, v]) => o.push(`${s(v)} ${k}`));
     Object.entries(e.rd).forEach(([k, v]) => o.push(k === 'dano' ? `RD ${v}` : /^dano\//.test(k) ? `RD ${v}/${k.slice(5)}` : `redução de ${k} ${v}`));
@@ -749,7 +776,7 @@
     const ea = efArmadura(), ee = efEscudo();
     return 10 + (pesada ? Math.min(Math.max(at.DES, 0), ea.desMax) : at.DES) + (a ? num(a.def) + ea.def + ea.defGlobal + (+ajItem('armadura').def || 0) : 0) + (e ? num(e.def) + ee.def + ee.defGlobal + (+ajItem('escudo').def || 0) : 0) + defArmas() + efTotais().def + (r.defBonus || 0) + (faixa().def || 0) + complMods().def + (opc('defesaEpica') ? Math.floor(S.nivel / 2) : 0) + ajuste('def');
   }
-  function deslBase() { const r = raca(); return (B.DUENDE.tamanho.find(x => x.n === S.duende.tam && r && r.duende) || r || { speed: 9 }).speed || 9; }
+  function deslBase() { const r = raca(); const op = racaEscolhidas(r).filter(i => i.speed).pop(); if (op) return op.speed; return (B.DUENDE.tamanho.find(x => x.n === S.duende.tam && r && r.duende) || r || { speed: 9 }).speed || 9; }
   function deslocamento() {
     return Math.max(0, deslBase() + complMods().desl + efTotais().desl + ajuste('desl'));
   }
@@ -785,7 +812,7 @@
     if (sp.esc === 'Necromancia' || (sp.c === 1 && S.magias.includes(sp.n) && sp.n === S.escolhas.distorcao)) cd += bonusNecrologia();
     return cd;
   }
-  function cargaMax() { return 10 + 2 * atributos().FOR + efeitosFicha().carga; }
+  function cargaMax() { return 10 + 2 * atributos().FOR + efeitosFicha().carga + (efTotais().carga || 0); }
   function cargaUsada() {
     const esp = x => { const v = parseFloat(String(x || '0').replace(',', '.')); return isNaN(v) ? 0 : v; };
     let t = 0;
@@ -903,7 +930,7 @@
   const linhaDef = (r, v) => v || v === 0 ? `<p><b>${r}:</b> ${v}</p>` : '';
   const defLink = (tipo, nome, txt, id) => `<a href="#" class="deflink" data-def="${esc(tipo)}|${esc(nome)}${id ? '|' + esc(id) : ''}">${esc(txt || nome)}</a>`;
   const POD_TIPO_TXT = { Origem: 'Poder de origem', Classe: 'Poder de classe', Combate: 'Poder de combate', Destino: 'Poder de destino', Magia: 'Poder de magia', Tormenta: 'Poder da Tormenta', 'Raça': 'Poder de raça', Grupo: 'Poder de grupo', Concedido: 'Poder concedido', 'Distinção': 'Poder de distinção' };
-  function deusesDaRaca(r) { const c0 = S.classe; return B.DEUSES.filter(d => { const dv = X.devotos[d]; if (!dv) return false; if (X.regrasDevocao.racasLivres.includes(r.n)) return true; const rn = RACA_DEV[r.n] || r.n.toLowerCase(); return dv.racas.includes('todas') || dv.racas.some(x => x === rn || x.replace(/s$/, '') === rn || (x === 'duyshidakk' && rn === 'goblin')); }); }
+  function deusesDaRaca(r) { const c0 = S.classe; return B.DEUSES.filter(d => { if (devRacaLivro(r, d) != null) return devRacaLivro(r, d); const dv = X.devotos[d]; if (!dv) return false; if (X.regrasDevocao.racasLivres.includes(r.n)) return true; const rn = RACA_DEV[r.n] || r.n.toLowerCase(); return dv.racas.includes('todas') || dv.racas.some(x => x === rn || x.replace(/s$/, '') === rn || (x === 'duyshidakk' && rn === 'goblin')); }); }
   function deusesDaClasse(c) { if (['Clérigo', 'Frade'].includes(c.n)) return ['Qualquer divindade (ou o Panteão)']; if (c.devoto === 'druida') return B.DRUIDA_DEUSES; if (c.devoto === 'paladino') return B.PALADINO_DEUSES; return B.DEUSES.filter(d => { const dv = X.devotos[d]; return dv && (dv.classes.includes('todas') || dv.classes.includes(c.n.toLowerCase())); }); }
   // ---- blocos estruturados (raça, classe, divindade, origem)
   const chips = arr => `<div class="chips">${arr.filter(x => x && x[1] !== undefined && x[1] !== '').map(([k, v]) => `<div class="chip"><small>${k}</small><b>${v}</b></div>`).join('')}</div>`;
@@ -918,7 +945,8 @@
       const lado = (r.n.match(/\((\w+)\)/) || [])[1];
       return tr.filter(h => { const m = h.n.match(/\((aggelus|sulfure)\)/i); return !m || !lado || m[1].toLowerCase() === lado.toLowerCase(); }).map(h => ({ n: h.n.replace(/\s*\((aggelus|sulfure)\)/i, ''), d: h.d }));
     }
-    return r.feats.map(f => { const m = f.match(/^([^:(]+)[:(]\s*(.*?)\)?$/); return m ? { n: m[1].trim(), d: m[2] } : { n: f, d: '' }; });
+    const base = r.feats.map(f => { const m = f.match(/^([^:]+):\s*([\s\S]*)$/) || f.match(/^([^:(]+)[:(]\s*(.*?)\)?$/); return m ? { n: m[1].trim(), d: m[2] } : { n: f, d: '' }; });
+    return r === raca() ? base.concat(racaEscolhidas(r).map(i => ({ n: `${i.grupo}: ${i.n}`, d: i.d }))) : base;
   }
   function racaInfo(r) {
     const lo = LORE.racas[chaveRaca(r)];
@@ -1067,6 +1095,8 @@
       case 'regra': { const sec = nome, n = extra; const lst = sec === 'combate' || sec === 'masmorras' ? C4[sec] : (C4[sec] || {}).regras || []; x = lst.find(k => k.n === n) || lst[0]; if (x) return `<h3>${esc(x.n)} ${fonteTag('HdA', x.p)}</h3><p>${esc(x.d)}</p>${x.tabela ? `<p class="pequeno muted">${esc(x.tabela)}</p>` : ''}`; break; }
       case 'material': x = SUP.materiais.find(m => m.n === nome); if (x) return `<h3>${esc(x.n)} ${fonteTag('T20', 166)}</h3><p class="lead">Material especial</p><p>${esc(x.lore)}</p><div class="bloco"><h5>Arma</h5><p>${esc(x.arma)}</p></div><div class="bloco"><h5>Armadura e escudo</h5><p>${esc(x.armadura)}</p></div><div class="bloco"><h5>Esotérico</h5><p>${esc(x.esoterico)}</p></div>${chips(Object.entries(x.preco).map(([k, v]) => [{ arma: 'Arma', leve: 'Armadura leve', pesada: 'Armadura pesada', escudo: 'Escudo', esoterico: 'Esotérico' }[k], 'T$ ' + v.toLocaleString('pt-BR')]))}`; break;
       case 'encanto': x = (extra === 'armadura' ? ENC_ARMD : ENC_ARMA).find(m => m.n === nome) || [...ENC_ARMA, ...ENC_ARMD].find(m => m.n === nome); if (x) return `<h3>${esc(x.n)} ${fonteTag(x.src || 'T20', x.p)}</h3><p class="lead">Encanto ${ENC_ARMA.includes(x) ? 'de arma' : 'de armadura ou escudo'}</p><p>${esc(x.d)}</p><p class="pequeno muted">Preço: 1 encanto T$ 18.000 · 2 encantos T$ 36.000 · 3 encantos T$ 72.000 (somado ao preço do item).</p>`; break;
+      case 'parceiro': x = (AM.parceirosEsp || []).find(m => m.n === nome); if (x) return `<h3>${esc(x.n)} ${fonteTag(x.src, x.p)}</h3><p class="lead">Parceiro ${esc(x.tipo.toLowerCase())}${x.req ? ' · ' + esc(x.req) : ''}</p>${x.d ? x.d.split(/\s*(?=Veterano:|Mestre:)/).map(t => { const m = t.match(/^(Iniciante|Veterano|Mestre):\s*(.*)$/); return m ? `<div class="bloco"><h5>${m[1]}</h5><p>${esc(m[2])}</p></div>` : `<p>${esc(t)}</p>`; }).join('') : `<p class="muted">Os benefícios estão na descrição da criatura (${esc(FONTES[x.src])}, p. ${x.p}).</p>`}<p class="pequeno muted">Adicione na aba Equipamento › Parceiros.</p>`;
+        if (nome === 'Besta de carga' && AM.bestaDeCarga) return `<h3>Besta de carga ${fonteTag('AmA', AM.bestaDeCarga.p)}</h3><p class="lead">Novo tipo de parceiro</p><p>${esc(AM.bestaDeCarga.d)}</p>${chips(NV_PARC.map((n, k) => [n, AM.bestaDeCarga.esp[k] + ' espaços']))}`; break;
       case 'condicao': x = T.condicoes.find(m => m.n === nome); if (x) return `<h3>${esc(x.n)} ${fonteTag('T20', 394)}</h3>${x.tipo ? `<p class="lead">Efeito de ${esc(x.tipo.toLowerCase())}</p>` : ''}<p>${esc(x.d)}</p>`; break;
       case 'melhoria': x = SUP.melhorias.find(m => m.n === nome); if (x) return `<h3>${esc(x.n)} ${fonteTag('T20', 164)}</h3><p class="lead">Melhoria de item superior · ${esc(x.ef)}</p><p>${esc(x.d)}</p><p class="pequeno muted">Aplica-se a: ${esc(x.cat.join(', '))}. Preço por total de melhorias: ${SUP.precos.map(p => p.n + ' = T$ ' + p.preco.toLocaleString('pt-BR')).join(' · ')}.</p>`;
         x = X.melhorias.find(m => m.n === nome); if (x) return `<h3>${esc(x.n)} ${fonteTag(x.src, x.p)}</h3><p class="lead">Melhoria de item superior</p><p>${esc(x.d)}</p>`; break;
@@ -1563,6 +1593,8 @@
       aoEscolher: v => set(() => { S.divindade = v; })
     });
   }
+  // raças de Ameaças/Bestiário trazem a própria lista de devotos ("Devotos." no quadro da raça)
+  const devRacaLivro = (r, deus) => { if (!r || !['AmA', 'BdA'].includes(r.src) || r.devocao == null) return null; if (/^Qualquer/i.test(r.devocao)) return true; return r.devocao.split(/,\s*|\s+\(/).some(x => norm(x) === norm(deus)); };
   const RACA_DEV = { 'Suraggel (Aggelus)': 'aggelus', 'Suraggel (Sulfure)': 'sulfure', 'Sereia/Tritão': 'sereia/tritão', 'Goblin': 'goblin' };
   function devotoMotivo(deus) {
     // '' = pode ser devoto; texto = por que não pode (regras de Deuses de Arton, p. 34)
@@ -1578,6 +1610,7 @@
     if (c && ['Clérigo', 'Frade', 'Druida', 'Paladino'].includes(c.n)) return '';
     const dv = X.devotos[deus]; if (!dv) return '';
     if (r && X.regrasDevocao.racasLivres.includes(r.n)) return '';
+    if (devRacaLivro(r, deus)) return '';
     if (r && r.suraggel && S.heranca) { const h = L.suraggelHerancas.find(x => x.n === S.heranca); if (h && h.d.includes(deus)) return ''; }
     const rn = r ? (RACA_DEV[r.n] || r.n.toLowerCase()) : '';
     const okR = dv.racas.includes('todas') || (rn && dv.racas.some(x => x === rn || x.replace(/s$/, '') === rn || (x === 'duyshidakk' && rn === 'goblin')));
@@ -1616,9 +1649,13 @@
     if (!r) return;
     const d = m.querySelector('#detRaca');
     let html = `<div class="painel rc"><div class="faixa">Raça escolhida</div>${racaPainel(r)}</div><div class="painel" id="rcEsc"><div class="faixa">Suas escolhas de raça</div>`;
-    if (r.free) {
-      html += `<h4>Atributos à escolha (+${r.free.v} em ${r.free.n} diferentes${r.free.except ? ', exceto ' + r.free.except.join(', ') : ''})</h4><div class="linha">`;
-      for (let i = 0; i < r.free.n; i++) html += `<select data-livre="${i}" style="width:auto"><option value="">—</option>${ATTR_IDS.filter(a => !(r.free.except || []).includes(a) && !(r.attr && r.attr[a])).map(a => `<option ${S.racaLivre[i] === a ? 'selected' : ''} ${S.racaLivre.includes(a) && S.racaLivre[i] !== a ? 'disabled' : ''}>${a}</option>`).join('')}</select>`;
+    if (r.opcoes) html += r.opcoes.map(g => { const esc0 = S.racaOpc[g.k] || [];
+      return `<h4>${esc(g.t)}${g.n > 1 ? ` <small class="muted">(escolha ${g.n})</small>` : ''}</h4><div class="linha">${Array.from({ length: g.n }, (_, i) => `<select data-ropc="${esc(g.k)}" data-ri="${i}" style="width:auto"><option value="">—</option>${g.itens.map(it => `<option ${esc0[i] === it.n ? 'selected' : ''} ${esc0.includes(it.n) && esc0[i] !== it.n ? 'disabled' : ''}>${esc(it.n)}</option>`).join('')}</select>`).join(' ')}</div>`
+        + esc0.slice(0, g.n).map(n => g.itens.find(it => it.n === n)).filter(Boolean).map(it => `<div class="escolhido" style="margin-top:.4rem"><span class="nm">${esc(it.n)}</span><div class="pequeno">${realceNum(fmtTexto(it.d))}</div></div>`).join(''); }).join('');
+    const rf = freeRaca(r);
+    if (rf) {
+      html += `<h4>Atributos à escolha (+${rf.v} em ${rf.n} diferentes${rf.except ? ', exceto ' + rf.except.join(', ') : ''})</h4><div class="linha">`;
+      for (let i = 0; i < rf.n; i++) html += `<select data-livre="${i}" style="width:auto"><option value="">—</option>${ATTR_IDS.filter(a => !(rf.except || []).includes(a) && !(r.attr && r.attr[a]) && !racaEscolhidas(r).some(i => i.attr && i.attr[a] > 0)).map(a => `<option ${S.racaLivre[i] === a ? 'selected' : ''} ${S.racaLivre.includes(a) && S.racaLivre[i] !== a ? 'disabled' : ''}>${a}</option>`).join('')}</select>`;
       html += '</div>';
     }
     if (opc('racasAbertas') && Object.keys(r.attr || {}).length) {
@@ -1637,6 +1674,7 @@
     if (prr.length) html += `<div class="painel">${acord(`Poderes de raça disponíveis (${prr.length}) <span class="pg">Heróis de Arton · escolha na etapa Poderes</span>`, `<div class="pod-resumo">${prr.map(p => `<div class="pr-card"><div class="pr-n">${defLink('poder', p.n, p.n)}</div><p>${esc(resumoPoder(p.d, 105))}</p>${p.pre ? `<small>Requer: ${esc(p.pre.length > 50 ? p.pre.slice(0, 48) + '…' : p.pre)}</small>` : ''}</div>`).join('')}</div>`)}</div>`;
     d.innerHTML = html;
     d.querySelectorAll('[data-livre]').forEach(s => s.onchange = () => set(() => { S.racaLivre[+s.dataset.livre] = s.value; }));
+    d.querySelectorAll('[data-ropc]').forEach(s => s.onchange = () => set(() => { const k = s.dataset.ropc, a = (S.racaOpc[k] || []).slice(); a[+s.dataset.ri] = s.value; S.racaOpc[k] = a; const fr = freeRaca(); S.racaLivre = S.racaLivre.slice(0, fr ? fr.n : 0); }));
     d.querySelectorAll('[data-aberta]').forEach(s => s.onchange = () => set(() => { S.racaAberta[s.dataset.aberta] = s.value; }));
     const ch = d.querySelector('#cHer');
     if (ch) combo(ch, { placeholder: 'Buscar herança…', itens: q => L.suraggelHerancas.filter(h => filtro(q, h.n, h.d)).map(h => ({ n: h.n, html: `<div class="nm">${esc(h.n)}</div><div class="ds">${esc(h.d)}</div>` })), aoEscolher: v => set(() => { S.heranca = v; }) });
@@ -1644,7 +1682,7 @@
     if (r.duende) bindDuende(d);
     const ft = d.querySelector('#fTam'); if (ft) ft.onchange = () => set(() => { S.tamanho = ft.value; });
   }
-  function escolheRaca(n) { if (S.raca !== n) { S.raca = n; S.racaLivre = []; S.racaAberta = {}; S.heranca = ''; S.tamanho = ''; S.per.raca = []; } }
+  function escolheRaca(n) { if (S.raca !== n) { S.raca = n; S.racaLivre = []; S.racaAberta = {}; S.racaOpc = {}; S.heranca = ''; S.tamanho = ''; S.per.raca = []; } }
   function txtAttr(r) {
     const p = Object.entries(r.attr || {}).map(([a, v]) => `${a} ${sinal(v)}`);
     if (r.free) p.push(`+${r.free.v} em ${r.free.n} atributo${r.free.n > 1 ? 's' : ''}${r.free.except ? ' (exceto ' + r.free.except.join(', ') + ')' : ''}`);
@@ -2351,7 +2389,7 @@
           ${d.per ? `<div class="pc-per">${Array.from({ length: d.per(x.nv || 0) }, (_, k) => `<select data-pc="${i}" data-pck="per" data-pci="${k}" aria-label="Perícia ${k + 1}"><option value="">perícia…</option>${opcPer.map(n => `<option ${(x.per || [])[k] === n ? 'selected' : ''}>${n}</option>`).join('')}</select>`).join('')}</div>` : ''}
           ${d.elem ? `<div class="pc-per"><select data-pc="${i}" data-pck="elem" aria-label="Elemento">${GP_ELEM.map(t => `<option ${(x.elem || 'fogo') === t ? 'selected' : ''}>${t}</option>`).join('')}</select></div>` : ''}
           ${fxLinha(f)}</li>`; }).join('')}</ul>` : ''}
-      <div class="fx-novo"><select id="pcTipo" aria-label="Tipo de parceiro"><option value="">Tipo de parceiro…</option><optgroup label="Parceiros">${PARCEIROS.filter(y => !y.mont).map(y => `<option>${esc(y.n)}</option>`).join('')}</optgroup><optgroup label="Montarias">${PARCEIROS.filter(y => y.mont).map(y => `<option>${esc(y.n)}</option>`).join('')}</optgroup></select><button class="btn mini" id="pcAdd">Adicionar parceiro</button></div></div>`;
+      <div class="fx-novo"><select id="pcTipo" aria-label="Tipo de parceiro"><option value="">Tipo de parceiro…</option><optgroup label="Parceiros">${PARCEIROS.filter(y => !y.mont && !y.esp && on(y.src)).map(y => `<option>${esc(y.n)}</option>`).join('')}</optgroup><optgroup label="Montarias">${PARCEIROS.filter(y => y.mont && !y.esp).map(y => `<option>${esc(y.n)}</option>`).join('')}</optgroup>${[['AmA', 'Ameaças de Arton'], ['BdA', 'Bestiário de Arton']].filter(([k]) => on(k)).map(([k, t]) => `<optgroup label="Especiais e montarias · ${t}">${PARCEIROS.filter(y => y.esp && y.src === k).map(y => `<option>${esc(y.n)}</option>`).join('')}</optgroup>`).join('')}</select><button class="btn mini" id="pcAdd">Adicionar parceiro</button></div></div>`;
   }
   function painelResistencias() {
     const d = defesasEspeciais();
@@ -2710,6 +2748,7 @@
     const hc = (T.classes[(variante() || {}).base || S.classe] || {}).hab || {};
     habilidadesAte(S.nivel).forEach(h => { const k = Object.keys(hc).find(x => norm(x) === norm(h)); out.push({ n: k || h.charAt(0).toUpperCase() + h.slice(1), t: 'Habilidade de classe', d: k ? hc[k].t : '' }); });
     ((raca() || {}).feats || []).forEach(f => out.push({ n: f.split(':')[0].split('(')[0].trim(), t: 'Habilidade de raça', ref: ['raca', S.raca], d: f }));
+    racaEscolhidas().forEach(i => out.push({ n: i.n.replace(/^Herança d[aoe] /, ''), t: 'Habilidade de raça (' + i.grupo.toLowerCase() + ')', ref: ['raca', S.raca], d: i.d }));
     S.extras.filter(x => x.n).forEach(x => out.push({ n: x.n, t: 'Personalizada', d: x.d, pm: x.pm }));
     S.magias.forEach(n => { const sp = SPELLS.find(x => x.n === n); out.push({ n, t: 'Magia', ref: ['magia', n], d: sp ? sp.d : '' }); });
     S.magiasManuais.forEach(x => out.push({ n: x.n, t: 'Magia', d: '' }));
@@ -2962,7 +3001,8 @@
     if (!r) out.push(['', 'Escolha uma raça.']);
     if (!S.origem && !faixa().semOrigem) out.push(['', 'Escolha uma origem.']);
     if (!c) out.push(['', 'Escolha uma classe.']);
-    if (r && r.free && S.racaLivre.filter(Boolean).length < r.free.n) out.push(['', `Distribua os bônus de atributo da raça (${r.free.n}).`]);
+    if (r && freeRaca(r) && S.racaLivre.filter(Boolean).length < freeRaca(r).n) out.push(['', `Distribua os bônus de atributo da raça (${freeRaca(r).n}).`]);
+    if (r && r.opcoes) r.opcoes.filter(g => !g.opcional && (S.racaOpc[g.k] || []).filter(Boolean).length < g.n).forEach(g => out.push(['', `Escolha ${g.t.toLowerCase()} da raça (${g.n}).`]));
     if (r && opc('racasAbertas') && r.attr) { const u = Object.keys(r.attr).map(a => S.racaAberta[a] || a); if (new Set(u).size < u.length) out.push(['erro', 'Raças Abertas: dois modificadores no mesmo atributo.']); }
     if (r && r.duende) { const d = S.duende; if (!d.nat || !d.tam || d.dons.filter(Boolean).length < 2 || d.presentes.length < 3) out.push(['', 'Complete os 5 passos do duende.']); }
     if (S.attrModo === 'pontos') { const g = pontosGastos(), P = pool(); if (g !== P) out.push([g > P ? 'erro' : '', `Pontos de atributo: ${g}/${P}.`]); if (ATTR_IDS.some(a => S.base[a] < -1 || S.base[a] > 4)) out.push(['erro', 'Compra de pontos: atributos devem ficar entre –1 e 4.']); }
@@ -3172,7 +3212,7 @@
             ${S.extras.filter(x => x.n).map(x => `<li><small><i class="ic i-est"></i></small> <b>${esc(x.n)}</b>${x.pm ? ` <small>${esc(x.pm)} PM</small>` : ''}<span class="fx-desc">${esc(x.d)}</span></li>`).join('')}</ul>`)}
           ${sec('Habilidades', `<ul class="fx-itens">
             ${classesPersonagem().map(({ c: cc, niv }) => linhasProgressao(cc).filter(x => x.n <= niv).map(x => `<li><small>${ehMulticlasse() ? esc(cc.n.slice(0, 3)) + ' ' : ''}${x.n}º</small> ${esc(x.txt)}</li>`).join('')).join('')}
-            ${r ? `<li><small>Raça</small> ${esc(r.feats.join(' · '))}${r.duende ? ' · Presentes: ' + esc(S.duende.presentes.join(', ')) : ''}</li>` : ''}
+            ${r ? `<li><small>Raça</small> ${esc(featsFicha(r).join(' · '))}${r.duende ? ' · Presentes: ' + esc(S.duende.presentes.join(', ')) : ''}</li>` : ''}
             ${o ? `<li><small>Origem</small> ${esc(o.ben)}${o.core ? ' (' + esc(S.origemBen.filter(Boolean).join(', ')) + ')' : ''}</li>` : ''}
             ${opc('idades') && f.efeitos.length ? `<li><small>Idade</small> ${esc(f.efeitos.join(' · '))}</li>` : ''}
           </ul>`)}
@@ -3209,7 +3249,7 @@
         vida: V,
         golpesDetalhes: ataques.map(({a, k}) => [a.nome || a.arma, a.modo === 'resistencia' ? [k.resistencia, 'CD ' + k.cd, k.dano, k.alc, k.area, k.pm + ' PM', k.sucesso && 'No sucesso: ' + k.sucesso].filter(Boolean).join(' · ') : '', a.nota].filter(Boolean).join(' — ')).join('\n'),
         proficiencias: profs.filter(x => x[1]).map(x => x[0]).join(', ') + '.\nResistências — Fortitude ' + sinal(pericia('Fortitude').total) + ', Reflexos ' + sinal(pericia('Reflexos').total) + ', Vontade ' + sinal(pericia('Vontade').total) + ' · Percepção ' + sinal(perc.total),
-        habilidades: [...classesPersonagem().flatMap(({ c: cc, niv }) => linhasProgressao(cc).filter(x => x.n <= niv).map(x => (ehMulticlasse() ? cc.n + ' ' : '') + x.n + 'º: ' + x.txt)), r ? 'Raça: ' + r.feats.join(' · ') : '', o ? 'Origem: ' + o.ben + (o.core && S.origemBen.some(Boolean) ? ' (' + S.origemBen.filter(Boolean).join(', ') + ')' : '') : '', opc('idades') && f.efeitos.length ? 'Idade: ' + f.efeitos.join(' · ') : '', ...compl.map(n => 'Complicação: ' + n)].filter(Boolean).join('\n'),
+        habilidades: [...classesPersonagem().flatMap(({ c: cc, niv }) => linhasProgressao(cc).filter(x => x.n <= niv).map(x => (ehMulticlasse() ? cc.n + ' ' : '') + x.n + 'º: ' + x.txt)), r ? 'Raça: ' + featsFicha(r).join(' · ') : '', o ? 'Origem: ' + o.ben + (o.core && S.origemBen.some(Boolean) ? ' (' + S.origemBen.filter(Boolean).join(', ') + ')' : '') : '', opc('idades') && f.efeitos.length ? 'Idade: ' + f.efeitos.join(' · ') : '', ...compl.map(n => 'Complicação: ' + n)].filter(Boolean).join('\n'),
         poderes: [...pods.map(s => { const p = poderDoSlot(s) || { d: '' }; const d = String(p.d || ''); return `${s.lvl}º ${s.n}${p.cls && p.cls !== '*' ? ' [' + p.cls + ']' : ''}${s.attr ? ' (' + s.attr + ')' : ''}: ${d.length > 230 ? d.slice(0, 227) + '…' : d}`; }), ...S.extras.filter(x => x.n).map(x => `* ${x.n}${x.pm ? ' (' + x.pm + ' PM)' : ''}: ${x.d || ''}`)].join('\n'),
         cd: cdMagiaBase == null ? '—' : cdMagiaBase, attrChave: cMag ? (cMag.key || 'INT') : '—', circulo: cMag ? circuloMax() + 'º' : '—', tipoMagia: cMag ? classesMagicas().map(o => o.c.magic.tipo).join(' + ') : '—',
         nMagias: S.magias.length + S.magiasManuais.length + (S.magiasExtra || []).length,
@@ -3245,6 +3285,7 @@
       ['origens', 'Origens', ORIGENS.map(o => it('origem', o.n, `${o.src}${o.reg ? ' · ' + o.reg : ''}`, (o.ben || '') + ' ' + (o.items || '')))],
       ...['Combate', 'Destino', 'Magia', 'Tormenta', 'Classe', 'Concedido', 'Raça', 'Grupo'].map(t => ['p-' + t, 'Poderes · ' + (POD_TIPO_TXT[t] || t).replace(/^Poder (de |da )?/, ''), P(t).map(p => it('poder', p.n, `${p.src}${p.cls && p.cls !== '*' ? ' · ' + p.cls : ''}${p.gods ? ' · ' + p.gods : ''}${p.races ? ' · ' + p.races : ''}${p.pre ? ' · Pré: ' + p.pre : ''}`, p.d, p.tipo))]),
       ['distincoes', 'Distinções', L.distinctions.map(d => it('distincao', d.n, `${d.src} · ${d.powers.length} poderes`, (d.req || '') + ' ' + d.powers.map(p => p.n + ' ' + p.d).join(' ')))],
+      ['parceiros', 'Parceiros especiais e montarias', [AM.bestaDeCarga ? it('parceiro', 'Besta de carga', 'AmA · novo tipo de parceiro', AM.bestaDeCarga.d) : null, ...(AM.parceirosEsp || []).filter(o => on(o.src)).map(o => it('parceiro', o.n, `${o.src} p.${o.p} · ${o.tipo}`, o.d || ''))].filter(Boolean)],
       ['magias', 'Magias', SPELLS.slice().sort((a, b) => a.c - b.c || a.n.localeCompare(b.n)).map(s => it('magia', s.n, `${s.tipo} ${s.c}º · ${s.esc} · ${s.src}`, s.d))],
       ['armas', 'Armas', [...ARMAS, ...MUNICOES.filter(x => x.dano)].map(w => it('arma', w.n, `${w.prof || ''} · ${w.dano || ''} ${w.crit || ''} · ${w.pr || ''}`, w.d))],
       ['armaduras', 'Armaduras & escudos', ARMADURAS.map(a => it('armadura', a.n, `${a.cat} · Def ${a.def} · pen ${a.pen}`, a.d))],

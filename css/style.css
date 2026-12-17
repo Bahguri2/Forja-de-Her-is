@@ -33,7 +33,7 @@
   --sombra: 0 18px 50px rgba(20, 10, 5, .18);
   --grade-linha: rgba(212, 24, 15, .22);
   /* paleta chapada (fontes / marcadores) */
-  --c-T20: #111010; --c-HdA: #d4180f; --c-DdA: #2f4fa3; --c-AdA: #2f9e6e; --c-DB199: #e2601d; --c-DB204: #8b8f9a;
+  --c-T20: #111010; --c-HdA: #d4180f; --c-DdA: #2f4fa3; --c-AdA: #2f9e6e; --c-DB199: #e2601d; --c-DB204: #8b8f9a; --c-AmA: #7a4a1e; --c-BdA: #6b3fa0;
 }
 [data-tema="escuro"] {
   --bg: #0c0b0b;
@@ -53,7 +53,7 @@
   --aviso-bg: rgba(240, 177, 58, .12);
   --sombra: 0 18px 60px rgba(0, 0, 0, .6);
   --grade-linha: rgba(255, 46, 31, .2);
-  --c-T20: #efe9df; --c-DB204: #a7abb5; --c-DdA: #5b7fe0;
+  --c-T20: #efe9df; --c-DB204: #a7abb5; --c-DdA: #5b7fe0; --c-AmA: #c98a4b; --c-BdA: #a07ad8;
 }
 :root {
   /* apelidos usados em estilos embutidos pelo app */
@@ -180,6 +180,7 @@ p.fora, div.fora { background: var(--aviso-bg); padding: .3rem .5rem; }
 .fonte::before, .ponto { content: ''; display: inline-block; width: .62em; height: .62em; border-radius: 50%; background: var(--c, var(--cinza)); }
 .fonte.T20, .ponto.T20 { --c: var(--c-T20); } .fonte.HdA, .ponto.HdA { --c: var(--c-HdA); } .fonte.DdA, .ponto.DdA { --c: var(--c-DdA); }
 .fonte.AdA, .ponto.AdA { --c: var(--c-AdA); } .fonte.DB199, .ponto.DB199 { --c: var(--c-DB199); } .fonte.DB204, .ponto.DB204 { --c: var(--c-DB204); }
+.fonte.AmA, .ponto.AmA { --c: var(--c-AmA); } .fonte.BdA, .ponto.BdA { --c: var(--c-BdA); }
 .ponto { width: .7rem; height: .7rem; margin-right: .35rem; }
 
 .tag { display: inline-block; font-size: .6rem; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; padding: .1rem .4rem; border: 1px solid currentColor; border-radius: 999px; color: var(--tinta-2); margin-right: .2rem; vertical-align: middle; line-height: 1.4; }
