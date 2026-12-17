@@ -130,13 +130,13 @@
       P.rect(M, M, W - 2 * M, 30, { fill: RUBRO, noStroke: true });
       P.texto(M + 10, M + 13, 'TORMENTA20', { size: 7, bold: true, color: '1 1 1', spacing: 1.2 });
       P.texto(M + 10, M + 25, 'Ficha de Personagem', { size: 13, bold: true, color: '1 1 1' });
-      P.texto(W - M - 10, M + 19, `Forja de Heróis · página ${p} de 2`, { size: 7, color: '1 1 1', align: 'right' });
+      P.texto(W - M - 10, M + 19, `Forja de Heróis · página ${p} de ${d.vida || d.golpesDetalhes ? 3 : 2}`, { size: 7, color: '1 1 1', align: 'right' });
     };
     const C0 = d.calc || null;
     const calcCombate = k => {
       if (!C0) return '';
       if (k === 'pv_max' && C0.pv) return `var n=fN(this,'nivel');event.value=Math.max(1,${C0.pv.k}+fN(this,'attr_CON')*n+${C0.pv.pvl}*(n-1));`;
-      if (k === 'pm_max' && C0.pm) return `event.value=Math.max(0,${C0.pm.k}+${C0.pm.lvl}*fN(this,'nivel'));`;
+      if (k === 'pm_max' && C0.pm) return `var n=fN(this,'nivel'),p=n<=4?1:(n<=10?2:(n<=16?3:4));event.value=Math.max(0,${C0.pm.k}+${C0.pm.lvl}*n+${C0.pm.attr ? `fN(this,${jsStr('attr_' + C0.pm.attr)})` : '0'}+${C0.pm.patamar || 0}*p);`;
       if (k === 'defesa' && C0.def) return `var D=fN(this,'attr_DES');event.value=${C0.def.k}+(${C0.def.pesada ? 1 : 0}?Math.min(Math.max(D,0),${C0.def.desMax}):D);`;
       if (k === 'iniciativa') return `event.value=this.getField('pericia_Iniciativa').valueAsString;`;
       return '';
@@ -159,7 +159,7 @@
     // combate
     titSec(M, y, L, 'Combate'); y += 8;
     const cw = (L - 6 * 6) / 7;
-    [['pv_max', 'PV máximos', d.pv], ['pv_atual', 'PV atuais', ''], ['pm_max', 'PM máximos', d.pm], ['pm_atual', 'PM atuais', ''], ['defesa', 'Defesa', d.defesa], ['deslocamento', 'Deslocamento', d.desl], ['iniciativa', 'Iniciativa', d.iniciativa]]
+    [['pv_max', 'PV máximos', d.pv], ['pv_atual', 'PV atuais', d.vida?.pv], ['pm_max', 'PM máximos', d.pm], ['pm_atual', 'PM atuais', d.vida?.pm], ['defesa', 'Defesa', d.defesa], ['deslocamento', 'Deslocamento', d.desl], ['iniciativa', 'Iniciativa', d.iniciativa]]
       .forEach(([k, l, v], i) => quadro(k, M + i * (cw + 6), y, cw, 34, v, l, { size: 13, calc: calcCombate(k), ordem: 2 }));
     y += 42;
     campo('defesa_detalhe', M, y, L * .47, 11, d.defesaDet, 'Defesa (composição)', { size: 7 });
@@ -186,7 +186,7 @@
     if (C) P.texto(colE, ye + 14, 'Totais, PV, PM, Defesa e ataques recalculam sozinhos (leitor com JavaScript).', { size: 5.8, color: CINZA });
     // ataques
     titSec(colD, yd, wD, 'Ataques'); yd += 8;
-    const cols = [['Arma / golpe', .34], ['Ataque', .12], ['Dano', .24], ['Crítico', .12], ['Tipo / alcance', .18]];
+    const cols = [['Arma / magia', .34], ['Ataque / CD', .12], ['Dano / efeito', .24], ['Crítico / sucesso', .12], ['Tipo / alcance / notas', .18]];
     let xx = colD; cols.forEach(([n, f]) => { rot(xx + 2, yd + 5, n); xx += wD * f; }); yd += 8;
     for (let i = 0; i < 7; i++) {
       const a = d.ataques[i] || {}; xx = colD;
@@ -206,7 +206,8 @@
     P.campo('habilidades', colD, yd, wD, Math.max(120, hRest), d.habilidades, { multi: true, size: 7.2 }); P.rect(colD, yd, wD, Math.max(120, hRest), { lw: .5, stroke: LINHA });
     yd += Math.max(120, hRest) + 10;
     titSec(colD, yd, wD, 'Condições e efeitos ativos'); yd += 6;
-    P.campo('condicoes', colD, yd, wD, Math.max(30, H - M - 10 - yd), d.condicoes || '', { multi: true, size: 7.2 }); P.rect(colD, yd, wD, Math.max(30, H - M - 10 - yd), { lw: .5, stroke: LINHA });
+    const vida = d.vida || {}, condTxt = [vida.cond, d.condicoes].filter(Boolean).join('\n');
+    P.campo('condicoes', colD, yd, wD, Math.max(30, H - M - 10 - yd), condTxt, { multi: true, size: 7.2 }); P.rect(colD, yd, wD, Math.max(30, H - M - 10 - yd), { lw: .5, stroke: LINHA });
 
     // ================= página 2
     P.pagina(); cab(2);
@@ -254,6 +255,16 @@
     let yr = y + 46;
     rot(xr, yr - 3, 'Histórico, objetivos, aliados');
     P.campo('anotacoes', xr, yr, wr, H - M - 10 - yr, d.notas, { multi: true, size: 7.4 }); P.rect(xr, yr, wr, H - M - 10 - yr, { lw: .5, stroke: LINHA });
+    if (d.vida || d.golpesDetalhes) {
+      P.pagina(); cab(3);
+      y = M + 46;
+      titSec(M, y, L, 'Efeitos da sessão'); y += 10;
+      [['pv_temporarios', 'PV temporários', vida.temp], ['espiritos', 'Espíritos agrilhoados', vida.espiritos], ['armadura_arcana', 'Armadura Arcana ativa', vida.armaduraArcana ? 'Sim' : 'Não'], ['rd_reativa', 'RD reativa', vida.rdReativa]]
+        .forEach(([k, l, v], i) => quadro(k, M + i * L / 4, y, L / 4 - 6, 32, v, l));
+      y += 52;
+      titSec(M, y, L, 'Detalhes dos golpes e magias'); y += 8;
+      P.campo('golpes_detalhes', M, y, L, H - M - y, d.golpesDetalhes, { multi: true, size: 9 });
+    }
     return P.gerar('Ficha — ' + (d.nome || 'personagem'), d.estado);
   }
 
