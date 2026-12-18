@@ -18,6 +18,10 @@ Builder de fichas de personagem para **Tormenta20**, feito por fã. Roda no nave
 - **Magias** em cartões por círculo, com CD, dano médio e aprimoramentos. Na aba Ataques, cada magia é conjurada com os aprimoramentos escolhidos (os de "aumenta" podem ser repetidos), mostrando custo final, limite de PM, CD e dano. Toque Chocante e similares viram golpe com arma + magia, e Arma Mágica, Bênção, Oração e outras magias de combate entram nos golpes.
 - **Ilustrações** oficiais de raças e classes nos cartões, no painel da escolha e no painel de informação (ícone "i").
 - **Esotéricos** com painel próprio no equipamento: o item em punho aplica sozinho os efeitos nas magias (CD, limite de PM, dados extras, redução de custo).
+- **Magias de raça, origem e poderes** (Sátiro, Sereia, Sílfide, Duplo Feérico…) entram na aba Magias como cartões, e um painel reúne as escolhas que mudam magias (Foco em Magia, Especialização, Teurgista Místico, elemento da linhagem, mestre do Dracomante Real, Gênese Elemental), com a conta do dano parte por parte e bônus de elemento só no tipo certo.
+- **Catalisadores** do inventário viram opção ao conjurar (um por magia), inclusive os que sobem os dados de categoria.
+- **Duplo Feérico** com habilidade de 1º nível de outra classe aplicada na ficha.
+- **Equipamento e magias de Ameaças de Arton**: armas, armaduras (Veste de teia de aranha, Armadura de quitina…), itens gerais, materiais especiais, itens mágicos e as 7 magias novas.
 - **Golpe Pessoal** montável dentro do ataque, com custo em PM e efeitos no dano e no crítico.
 - **Parceiros e montarias** (iniciante, veterano, mestre) com os bônus aplicados nos golpes, Defesa, perícias e deslocamento.
 - Efeitos com **dados de dano** e efeitos tirados de **habilidades, poderes e magias** da ficha.
