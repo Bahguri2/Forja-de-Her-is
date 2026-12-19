@@ -1466,3 +1466,71 @@ input.aj { text-align: center; }
 .eso-op label { display: grid; gap: .2rem; }
 .g-ir { display: none; }
 @media (max-width: 860px) { .g-ir { display: block; } }
+
+/* ---- magias: custo final, reduções que não somam, poderes de aprimoramento */
+.mg-custo .mg-seta { font-style: normal; font-size: .8rem; color: var(--cinza); margin-right: .3rem; }
+.mg-mods li.ign { opacity: .62; text-decoration: none; border-style: dashed; }
+.mg-ign { font-style: normal; font-size: .64rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--aviso); margin-left: .25rem; }
+.mg-opc small { display: block; font-size: .6rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--cinza); margin-bottom: .15rem; }
+.mg-opc ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .15rem; }
+.mg-opc li { color: var(--tinta-2); }
+.mg-opc li b { color: var(--tinta); font-weight: 700; }
+.apr-pod { display: inline-block; font-style: normal; font-size: .64rem; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--esc, var(--rubro)); margin-right: .35rem; }
+li.apr-poder { border-left: 2px solid var(--esc, var(--rubro)); padding-left: .4rem; }
+.am-mod.ign { opacity: .62; border-style: dashed; }
+.am-mod.ign em { font-style: normal; color: var(--aviso); font-weight: 700; }
+.eso-harm label small { color: var(--cinza); font-size: .7rem; }
+
+/* ---------------------------------------------------------------- movimento: transições leves */
+@keyframes aparece { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes desdobra { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@keyframes realce { 0% { color: var(--rubro); transform: scale(1.12); } 100% { transform: none; } }
+#conteudo.troca > * { animation: aparece .42s cubic-bezier(.2, .7, .2, 1) both; }
+#conteudo.troca > *:nth-child(2) { animation-delay: .05s; }
+#conteudo.troca > *:nth-child(3) { animation-delay: .1s; }
+#conteudo.troca > *:nth-child(4) { animation-delay: .15s; }
+#conteudo.troca > *:nth-child(5) { animation-delay: .2s; }
+#conteudo.troca > *:nth-child(n+6) { animation-delay: .24s; }
+#conteudo.troca .titulo-gigante { animation: aparece .5s cubic-bezier(.2, .7, .2, 1) both; }
+details[open] > :not(summary) { animation: desdobra .24s ease-out; }
+#resumoTopo dd { display: inline-block; transform-origin: left center; }
+#resumoTopo dd.muda { animation: realce .7s ease-out; }
+.etapa { transition: color .2s, border-color .25s, background .2s; }
+.etapa.ativa .num svg, .etapa.ativa .num .ic { transition: transform .3s; }
+.mg, .eso-card, .item-card, .pr-card, .cam-card, .lin-card { transition: transform .18s ease, box-shadow .18s ease, background .15s, border-color .15s; }
+@media (hover: hover) {
+  .mg:hover, .eso-card:hover, .pr-card:hover { transform: translateY(-2px); box-shadow: 0 6px 18px -10px rgba(0, 0, 0, .35); }
+  .cartao { transition: background .15s, color .15s, box-shadow .15s, transform .15s; }
+  .cartao:hover { transform: translateY(-1px); }
+}
+.am-mod, .am-ap, .chk, .mg-mods li { transition: background .18s, border-color .18s, opacity .18s; }
+.mg-dano b, .am-tile b { transition: color .2s; }
+.progresso span { transition: width .6s cubic-bezier(.2, .7, .2, 1); }
+.btn:active, .lnk:active { transform: translateY(1px); }
+@media (prefers-reduced-motion: reduce) { #conteudo.troca > *, details[open] > :not(summary), #resumoTopo dd.muda { animation: none !important; } .mg:hover, .eso-card:hover, .pr-card:hover, .cartao:hover { transform: none; } }
+@media print { #conteudo.troca > *, #conteudo.troca .titulo-gigante { animation: none !important; opacity: 1 !important; transform: none !important; } .mg, .eso-card, .pr-card { transform: none !important; box-shadow: none !important; } }
+
+/* ---------------------------------------------------------------- ficha: magias em tabela e acabamento */
+.fx-mtab { display: grid; border-top: 1.5px solid var(--fx-borda); border-bottom: 1.5px solid var(--fx-borda); margin-top: .55rem; }
+.fx-mrow { display: grid; grid-template-columns: 2.6rem minmax(0, 1fr) 2.8rem 3.4rem minmax(6.5rem, .55fr); gap: .5rem; align-items: start; padding: .38rem .2rem; border-bottom: 1px dotted var(--linha-suave); break-inside: avoid; }
+.fx-mrow:last-child { border-bottom: 0; }
+.fx-mrow:nth-child(odd):not(.fx-mcab) { background: color-mix(in srgb, var(--rubro) 4%, transparent); }
+.fx-mcab { font-size: .56rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--cinza); border-bottom: 1px solid var(--fx-borda); padding-top: .3rem; padding-bottom: .25rem; }
+.fx-mc { font-family: var(--display); font-weight: 900; font-stretch: 125%; color: var(--rubro); font-size: 1rem; text-align: center; }
+.fx-mn b { display: block; font-size: .9rem; }
+.fx-mn b a { color: inherit; }
+.fx-mn small { display: block; font-weight: 500; line-height: 1.3; }
+.fx-mn .fx-morig { color: var(--rubro); font-weight: 700; }
+.fx-mn .fx-mmods { font-style: italic; }
+.fx-mpm, .fx-mcd { font-family: var(--display); font-weight: 900; font-stretch: 115%; font-size: 1.05rem; text-align: center; line-height: 1.1; }
+.fx-mcd small { display: block; font-family: var(--texto); font-size: .56rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.fx-md { font-weight: 700; font-size: .84rem; }
+.fx-md i { color: var(--rubro); font-weight: 600; }
+.fx-mcab span:nth-child(3), .fx-mcab span:nth-child(4) { text-align: center; }
+.ficha { background-image: radial-gradient(ellipse at 15% 0%, color-mix(in srgb, var(--rubro) 5%, transparent), transparent 55%), radial-gradient(ellipse at 100% 100%, color-mix(in srgb, var(--tinta) 4%, transparent), transparent 50%); box-shadow: 0 18px 40px -28px rgba(0, 0, 0, .45); }
+.fx-attr { box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--rubro) 18%, transparent); transition: transform .18s; }
+@media (hover: hover) { .fx-attr:hover { transform: translateY(-2px); } }
+.fx-itens li .fx-desc { display: block; margin-top: .12rem; color: var(--tinta-2); font-size: .78rem; line-height: 1.38; }
+.fx-itens li > b { font-weight: 800; }
+@media (max-width: 640px) { .fx-mrow { grid-template-columns: 2rem minmax(0, 1fr) 2rem 3.6rem; gap: .35rem; } .fx-mcd small { font-size: .5rem; letter-spacing: 0; overflow: hidden; text-overflow: ellipsis; } .fx-md { grid-column: 2 / -1; } .fx-mcab span:last-child { display: none; } }
+@media print { .ficha { background-image: none; box-shadow: none; } .fx-mrow:nth-child(odd):not(.fx-mcab) { background: none; } }

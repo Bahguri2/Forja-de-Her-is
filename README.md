@@ -33,6 +33,8 @@ Builder de fichas de personagem para **Tormenta20**, feito por fã. Roda no nave
 - **Resistências e imunidades**: redução de dano por tipo, imunidades e bônus em resistências vindos da raça, dos poderes, do Adamante, dos itens e dos efeitos ativos, na tela, na ficha e no PDF.
 - **Devoto fundamentalista** explicado em cartões, com o dogma de cada divindade por classe e o aviso de armas fora do dogma.
 - Ícones desenhados em CSS (nada de emoji, igual no iPhone e no computador).
+- **Custo das magias** segue a regra do Livro Básico para reduções (não se somam, salvo as cumulativas), com opção de regra da casa para somar tudo. Harmonizado escolhido no cartão do esotérico, parceiros Adepto, Magivocador e especiais nas magias, Gênese Elemental e outros poderes de aprimoramento na lista de aprimoramentos, Magia Ilimitada no limite de PM e a marca do Dracomante Real (+2 de dano) no cálculo.
+- Animações leves nas trocas de etapa, nos cartões e nos números do topo, e ficha com tabela de magias (custo, CD e dano).
 - Fichas ficam salvas no próprio navegador. **Importar ficha** aceita o .json e o PDF do próprio site (volta completa) e **PDFs editáveis de outras fichas de Tormenta20**: o site lê os campos, sugere onde cada um entra e você confere antes de importar.
 
 `forja-de-herois.html` é a versão em arquivo único, para abrir sem internet.
