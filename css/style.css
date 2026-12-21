@@ -1534,3 +1534,35 @@ details[open] > :not(summary) { animation: desdobra .24s ease-out; }
 .fx-itens li > b { font-weight: 800; }
 @media (max-width: 640px) { .fx-mrow { grid-template-columns: 2rem minmax(0, 1fr) 2rem 3.6rem; gap: .35rem; } .fx-mcd small { font-size: .5rem; letter-spacing: 0; overflow: hidden; text-overflow: ellipsis; } .fx-md { grid-column: 2 / -1; } .fx-mcab span:last-child { display: none; } }
 @media print { .ficha { background-image: none; box-shadow: none; } .fx-mrow:nth-child(odd):not(.fx-mcab) { background: none; } }
+
+/* ---------- "O que esta escolha te dá" (concessões de poder e magia) ---------- */
+.conc-painel { border-left: 3px solid var(--sangue); }
+.conc-painel .conc-bloco { margin-top: .8rem; padding-top: .7rem; border-top: 1px dashed var(--linha, rgba(0,0,0,.15)); }
+.conc-painel .conc-bloco:first-of-type { border-top: 0; padding-top: 0; }
+.conc-painel h5 { display: flex; align-items: center; gap: .4rem; margin: 0 0 .45rem; font-size: .95rem; }
+.conc-painel h5 .ico { width: 1.05em; height: 1.05em; }
+.conc-ganhos { list-style: none; margin: 0; padding: 0; display: grid; gap: .45rem; }
+.conc-ganhos li { padding: .45rem .6rem; border-radius: 8px; background: color-mix(in srgb, var(--sangue) 6%, transparent); }
+.conc-ganhos li.futuro { opacity: .6; }
+.conc-ganhos li .pequeno { margin-top: .2rem; }
+.seg-op { display: flex; flex-wrap: wrap; gap: .4rem; }
+.conc-mag { padding: .5rem .6rem; border-radius: 8px; background: color-mix(in srgb, var(--sangue) 5%, transparent); margin-bottom: .5rem; }
+.conc-mag .tag { margin-left: .3rem; }
+.conc-mag .mg-fsel { margin-top: .4rem; }
+.slots-mini .slot { margin: 0 0 .5rem; }
+.escolhido.ganho { border-style: dashed; }
+.quadro-dist{border:1px solid var(--linha-suave);border-radius:10px;margin:.45rem 0}
+.quadro-dist>summary{cursor:pointer;padding:.55rem .8rem;font-weight:600;list-style:none}
+.quadro-dist>summary::before{content:'▸';display:inline-block;margin-right:.45rem;transition:transform .15s}
+.quadro-dist[open]>summary::before{transform:rotate(90deg)}
+.quadro-dist .quadro-txt{padding:0 .9rem .7rem}
+.quadro-dist .quadro-txt p{margin:.35rem 0}
+
+/* lembrete de escolhas em aberto em outras etapas */
+.faixa-pend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0 0 14px; padding: 8px 12px; border: 1px dashed var(--rubro); border-radius: 10px; font-size: .86rem; }
+.faixa-pend .fp-rot { color: var(--rubro); font-weight: 600; }
+.faixa-pend .fp-it { background: none; border: 1px solid var(--linha-suave); border-radius: 999px; padding: 3px 10px; cursor: pointer; color: inherit; font: inherit; }
+.faixa-pend .fp-it:hover { border-color: var(--rubro); }
+.conc-painel.realce { animation: concRealce 1.6s ease-out; }
+@keyframes concRealce { 0% { box-shadow: 0 0 0 3px var(--rubro); } 100% { box-shadow: 0 0 0 0 transparent; } }
+@media (prefers-reduced-motion: reduce) { .conc-painel.realce { animation: none; } }
