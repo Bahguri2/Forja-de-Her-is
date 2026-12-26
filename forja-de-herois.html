@@ -2848,6 +2848,8 @@ window.T20_ARTE = {"raca":{"Humano":"data:image/webp;base64,UklGRnqJAABXRUJQVlA4
     'O:Padeiro': { f: () => ({ dano: 1 }), cond: 'com armas de impacto' }, 'O:Moreania': null,
     'O:Selvagem Sanguinário': { f: () => ({ dano: 1, rd: { dano: 1 } }), cond: 'semPesada' },
     'O:Guardião Glacial': { f: () => ({ rd: { frio: 5 } }) },
+    'R:Hobgoblin|Metalurgia Hobgoblin': { f: () => ({ per: { 'Ofício': 2 } }), nota: 'em Ofício (armeiro)' }, 'R:Salamandra|Calor Natural': { f: () => ({ per: { 'Ofício': 2 } }), nota: 'em Ofício (ferreiro)' },
+    'R:Meio-Orc|Sangue Orc': { f: () => lerEfeitos('Você recebe +1 em rolagens de dano com armas corpo a corpo e de arremesso.') },
     'O:Anão de Armas': { cond: 'com armas tradicionais anãs' }, 'O:Desertor da Supremacia': { cond: 'com espada bastarda e escudo pesado' },
     'O:Legionário': { f: () => ({ def: 1 }), cond: 'com gládio e escudo pesado', nota: 'também +1 na margem de ameaça' }, 'O:Irmão sem Esporas': null,
     'O:Nobre Zakharoviano': { f: () => ({ pm: 2 * (S.nivel >= 17 ? 4 : S.nivel >= 11 ? 3 : S.nivel >= 5 ? 2 : 1) }), nota: 'enquanto tiver a arma superior da origem' },
@@ -2866,7 +2868,7 @@ window.T20_ARTE = {"raca":{"Humano":"data:image/webp;base64,UklGRnqJAABXRUJQVlA4
       const cond = ov && ov.cond;
       out.push({ n, cat, ef, padrao: !cond || (cond === 'semPesada' && !pesada()), nota: [cond ? (cond === 'semPesada' ? 'só sem armadura pesada' : 'só ' + cond) : '', ov && ov.nota || ''].filter(Boolean).join(' · ') });
     };
-    if (r) habsRaca(r).forEach(h => reg('R:' + r.n + '|' + h.n, h.n, 'Raça · ' + r.n, h.d, true));
+    if (r) habsRaca(r).forEach(h => reg('R:' + r.n + '|' + h.n, h.n, 'Raça · ' + r.n, partirOracoes(h.d), true));
     const o = ORIGENS.find(x => x.n === S.origem); if (o && !o.core) reg('O:' + o.n, o.n, 'Origem', o.ben);
     const d = S.distincao && L.distinctions.find(x => x.n === S.distincao);
     if (d && d.marca) { const mk = String(d.marca), i = mk.indexOf(':'); reg('D:' + d.n, (i > 0 && i < 60 ? mk.slice(0, i) : 'Marca') + ' (' + d.n + ')', 'Distinção', i > 0 && i < 60 ? mk.slice(i + 1) : mk); }
@@ -2959,6 +2961,9 @@ window.T20_ARTE = {"raca":{"Humano":"data:image/webp;base64,UklGRnqJAABXRUJQVlA4
     return o;
   }
   // redução de dano e imunidades vindas da raça e dos poderes (texto lido com filtro mais rígido)
+  // habilidades de raça juntam um bônus fixo e algo condicional na mesma frase ("+2 em Fortitude e sua recuperação…",
+  // "resistência a veneno +5 e pode gastar…"): separa as orações para o bônus fixo não ser descartado junto
+  const partirOracoes = t => String(t || '').replace(/\s+e\s+(?=(?:pode|sua|seu|suas|seus)\b|ação (?:padrão|de movimento|completa|livre)\b|\d+ PM:)/g, '. ').replace(/\s+e,\s+(?=quando\b|se\b)/g, '. ');
   function lerDefesasTexto(texto) {
     const out = { rd: {}, imun: [] };
     String(texto || '').replace(/[\u00ad\ufffd]\s*/g, '').split(/(?<=[.;])\s+/).forEach(f => {
@@ -2977,7 +2982,7 @@ window.T20_ARTE = {"raca":{"Humano":"data:image/webp;base64,UklGRnqJAABXRUJQVlA4
     const addRd = (t, v, f) => { if (!v) return; (rd[t] = rd[t] || []).push({ v, f }); };
     const addIm = (t, f) => { t = t.toLowerCase(); const k = Object.keys(imun).find(x => x.replace(/s$/, '') === t.replace(/s$/, '')) || t; if (!(imun[k] = imun[k] || []).includes(f)) imun[k].push(f); };
     const r = raca();
-    if (r) habsRaca(r).forEach(h => { const e = lerDefesasTexto(h.d); Object.entries(e.rd).forEach(([t, v]) => addRd(t, v, h.n)); e.imun.forEach(t => addIm(t, h.n)); });
+    if (r) habsRaca(r).forEach(h => { const e = lerDefesasTexto(partirOracoes(h.d)); Object.entries(e.rd).forEach(([t, v]) => addRd(t, v, h.n)); e.imun.forEach(t => addIm(t, h.n)); });
     slotsAtivos().forEach(s => { const p = POWERS.find(x => x.n === s.n); if (!p) return; const e = lerDefesasTexto(p.d); Object.entries(e.rd).forEach(([t, v]) => addRd(t, v, p.n)); e.imun.forEach(t => addIm(t, p.n)); });
     if (linhagem()) { const bc = bonusCaminho(), nm = 'Linhagem ' + linhagem().toLowerCase(); Object.entries(bc.rd).forEach(([t, v]) => addRd(t, v, nm)); bc.imun.forEach(t => addIm(t, nm)); }
     // materiais especiais da armadura
