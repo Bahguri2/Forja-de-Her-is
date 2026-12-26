@@ -37,6 +37,7 @@ Builder de fichas de personagem para **Tormenta20**, feito por fã. Roda no nave
 - Animações leves nas trocas de etapa, nos cartões e nos números do topo, e ficha com tabela de magias (custo, CD e dano).
 - Raça, origem, classe, distinção e divindade mostram **o que cada escolha te dá**: ganhos fixos já somados, poderes e magias "à sua escolha" (Gladiador, Qareen…) escolhidos ali mesmo e contados nas abas Poderes e Magias; Aumentar Repertório soma magias conhecidas. Um aviso no topo leva às **escolhas em aberto**.
 - Origens do Atlas de Arton e de Heróis de Arton e distinções revisadas contra os livros, e ícone na aba do navegador.
+- Resumos mais claros: cada habilidade mostra o efeito principal e o resultado completo, sem frases só de clima. Quando o texto é um resumo, aparece a marca **resumo**; ao tocar nela, o site mostra onde está a regra completa no livro.
 - Fichas ficam salvas no próprio navegador. **Importar ficha** aceita o .json e o PDF do próprio site (volta completa) e **PDFs editáveis de outras fichas de Tormenta20**: o site lê os campos, sugere onde cada um entra e você confere antes de importar.
 
 `forja-de-herois.html` é a versão em arquivo único, para abrir sem internet.

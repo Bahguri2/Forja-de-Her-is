@@ -1566,3 +1566,9 @@ details[open] > :not(summary) { animation: desdobra .24s ease-out; }
 .conc-painel.realce { animation: concRealce 1.6s ease-out; }
 @keyframes concRealce { 0% { box-shadow: 0 0 0 3px var(--rubro); } 100% { box-shadow: 0 0 0 0 transparent; } }
 @media (prefers-reduced-motion: reduce) { .conc-painel.realce { animation: none; } }
+
+/* versão pública: marca no fim dos resumos */
+.resumo-tag { display: inline-block; margin-left: .15em; padding: 0 .45em; border: 1px solid var(--linha-suave); border-radius: 999px; font-size: .68em; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; line-height: 1.5; vertical-align: .1em; color: var(--rubro); cursor: pointer; white-space: nowrap; }
+.resumo-tag:hover, .resumo-tag:focus-visible { border-color: var(--rubro); outline: none; }
+.resumo-nota { display: block; margin: .35em 0 .2em; padding: .4em .6em; border-left: 2px solid var(--rubro); font-size: .85em; font-style: italic; opacity: .9; text-transform: none; letter-spacing: 0; font-weight: 400; }
+@media print { .resumo-tag { border: 0; padding: 0; } .resumo-nota { display: none; } }

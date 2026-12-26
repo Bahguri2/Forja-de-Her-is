@@ -4712,6 +4712,29 @@
     }));
   }
 
+  // versão pública: o " …" que fecha cada resumo vira uma marca "resumo" que explica onde está a regra completa
+  const RESUMO_RE = / …(?=\s|$)/;
+  function marcaResumos(raiz) {
+    const w = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT, { acceptNode: n => RESUMO_RE.test(n.nodeValue) && n.parentElement && !n.parentElement.closest('.resumo-tag, .resumo-nota, script, style, textarea, select, option') ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT });
+    const ns = []; while (w.nextNode()) ns.push(w.currentNode);
+    ns.forEach(n => {
+      const partes = n.nodeValue.split(RESUMO_RE), frag = document.createDocumentFragment();
+      partes.forEach((t, i) => { if (t) frag.append(t); if (i < partes.length - 1) { const b = document.createElement('span'); b.className = 'resumo-tag'; b.setAttribute('role', 'button'); b.tabIndex = 0; b.title = 'Resumo: toque para saber onde ler a regra completa'; b.textContent = 'resumo'; frag.append(' ', b); } });
+      n.replaceWith(frag);
+    });
+  }
+  let marcaPend = false;
+  if (typeof MutationObserver === 'function') new MutationObserver(() => { if (marcaPend) return; marcaPend = true; requestAnimationFrame(() => { marcaPend = false; marcaResumos(document.body); }); }).observe(document.body, { childList: true, subtree: true, characterData: true });
+  const abreResumo = (e, t) => {
+    e.preventDefault(); e.stopPropagation();
+    const prox = t.nextElementSibling; if (prox && prox.classList.contains('resumo-nota')) { prox.remove(); return; }
+    const nota = document.createElement('span'); nota.className = 'resumo-nota';
+    nota.textContent = 'Texto resumido: esta versão do site traz só um resumo das regras. A regra completa está no livro e na página indicados junto do nome (ex.: "Tormenta20 p. 44").';
+    t.after(nota);
+  };
+  document.addEventListener('click', e => { const t = e.target.closest('.resumo-tag'); if (t) abreResumo(e, t); else if (e.target.closest('.resumo-nota')) e.stopPropagation(); }, true);
+  document.addEventListener('keydown', e => { const t = e.target.closest && e.target.closest('.resumo-tag'); if (t && (e.key === 'Enter' || e.key === ' ')) abreResumo(e, t); }, true);
+
   abertura();
   render();
 })();
