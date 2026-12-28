@@ -44,6 +44,8 @@ Builder de fichas de personagem para **Tormenta20**, feito por fã. Roda no nave
 - Bônus raciais que dividem frase com uma parte condicional (como +2 em Fortitude do Rato das Ruas) passam a contar na ficha.
 - Manopla e Garra feroz aceitam melhorias e encantos de arma, somados aos ataques desarmados; mais itens com bônus fixo passam a contar na ficha.
 - Habilidades de classe com bônus fixo (Casca Grossa, Esquiva Sagaz, Instinto Selvagem, RD do bárbaro e outras) entram na ficha; a lista das buscas fica acima dos campos seguintes.
+- Escolhas de classe (Caminho do Cavaleiro, Bênção da Justiça, Escola de Duelo, Lorde do Vassalo, Treino Especializado) ficam na aba Classe e o que muda números entra na ficha.
+- Ataques: poderes e habilidades da ficha entram sozinhos em cada golpe em que servem (Quadridestria, Fúria, Ataque Furtivo, Golpe Divino…); materiais, melhorias e encantos da arma ou da Manopla (Adamante, Harmonizada, Dilacerante, Cristalina, Madeira Tollon) entram no cálculo.
 
 ## Sobre o conteúdo
 Esta é a versão pública. As regras aparecem como **resumos curtos**, com a página do livro de onde vêm, para quem já tem os livros consultar o texto completo. Números, nomes e pré-requisitos seguem os livros, e os cálculos são os mesmos.

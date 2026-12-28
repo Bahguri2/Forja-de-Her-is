@@ -1574,3 +1574,12 @@ details[open] > :not(summary) { animation: desdobra .24s ease-out; }
 @media print { .resumo-tag { border: 0; padding: 0; } .resumo-nota { display: none; } }
 /* lista de busca aberta fica acima dos blocos seguintes (cada bloco animado é uma camada própria) */
 .combo-acima { position: relative; z-index: 60 !important; }
+/* escolhas feitas por habilidades de classe (Caminho do Cavaleiro, Escola de Duelo, Lorde…) */
+.esc-classe .esc-hab { padding: .7rem 0; border-top: 1px solid var(--linha-suave); }
+.esc-classe .esc-hab:first-of-type { border-top: 0; }
+.esc-classe .esc-ops { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .45rem; }
+.esc-classe .esc-op { border: 1px solid var(--linha); background: var(--papel-2); color: var(--tinta); padding: .45rem .9rem; font: inherit; font-weight: 700; cursor: pointer; border-radius: 2px; }
+.esc-classe .esc-op:hover { border-color: var(--rubro); color: var(--rubro); }
+.esc-classe .esc-op.sel { background: var(--rubro); border-color: var(--rubro); color: #fff; }
+.esc-classe select { width: auto; min-width: 6rem; }
+.tag.aviso { border-color: var(--rubro); color: var(--rubro); }
