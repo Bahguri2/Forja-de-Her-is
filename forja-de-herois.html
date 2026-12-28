@@ -2572,16 +2572,21 @@ window.T20_ARTE = {"raca":{"Humano":"data:image/webp;base64,UklGRnqJAABXRUJQVlA4
   }
   // ---- itens superiores, materiais especiais e encantos
   const SUPV = () => ({ mel: [], mat: '', enc: [], magia: '', ativo: true });
+  // Manopla (Livro Básico, p. 159): conta como arma para receber melhorias e encantos usados nos ataques desarmados
+  // Garra feroz (Ameaças de Arton, p. 396) funciona como manopla e vale também para garras e armas naturais
+  const ehManopla = x => !!x && ['manopla', 'garra feroz'].includes(norm(x.n || ''));
+  const kindItem = x => ehManopla(x) ? 'manopla' : 'item';
+  const manoplaAtiva = (natural) => { const i = S.equip.itens.findIndex(it => ehManopla(it) && it.ativo !== false && (!natural || norm(it.n) === 'garra feroz')); if (i < 0) return null; const it = S.equip.itens[i]; return { i, it, x: ITENS.find(y => y.n === it.n) || { n: it.n } }; };
   function supDe(kind, i) {
     const sp = S.equip.sup || (S.equip.sup = { armas: [], armadura: null, escudo: null });
     if (kind === 'arma') { sp.armas = sp.armas || []; return sp.armas[i] || (sp.armas[i] = SUPV()); }
-    if (kind === 'item') { const it = S.equip.itens[i]; if (!it.mel) Object.assign(it, SUPV(), it); return it; }
+    if (kind === 'item' || kind === 'manopla') { const it = S.equip.itens[i]; if (!it.mel) Object.assign(it, SUPV(), it); return it; }
     return sp[kind] || (sp[kind] = SUPV());
   }
   const supVazio = sp => !sp || (!sp.mel?.length && !sp.mat && !sp.enc?.length);
-  const supCat = (kind, item) => kind === 'arma' ? 'arma' : kind === 'escudo' ? 'escudo' : kind === 'armadura' ? 'armadura' : /Esotéricos/i.test((item || {}).cat || '') ? 'esoterico' : /Vestuário/i.test((item || {}).cat || '') ? 'vestuario' : /Ferrament/i.test((item || {}).cat || '') ? 'ferramenta' : 'item';
-  const supMatKey = (kind, item) => kind === 'arma' ? 'arma' : kind === 'escudo' ? 'escudo' : kind === 'item' ? supCat(kind, item) : (item && item.cat === 'Armaduras Pesadas' ? 'pesada' : 'leve');
-  const encLista = kind => kind === 'arma' ? ENC_ARMA : (kind === 'armadura' || kind === 'escudo') ? ENC_ARMD : [];
+  const supCat = (kind, item) => kind === 'arma' || kind === 'manopla' || (kind === 'item' && ehManopla(item)) ? 'arma' : kind === 'escudo' ? 'escudo' : kind === 'armadura' ? 'armadura' : /Esotéricos/i.test((item || {}).cat || '') ? 'esoterico' : /Vestuário/i.test((item || {}).cat || '') ? 'vestuario' : /Ferrament/i.test((item || {}).cat || '') ? 'ferramenta' : 'item';
+  const supMatKey = (kind, item) => kind === 'arma' || kind === 'manopla' ? 'arma' : kind === 'escudo' ? 'escudo' : kind === 'item' ? supCat(kind, item) : (item && item.cat === 'Armaduras Pesadas' ? 'pesada' : 'leve');
+  const encLista = kind => kind === 'arma' || kind === 'manopla' ? ENC_ARMA : (kind === 'armadura' || kind === 'escudo') ? ENC_ARMD : [];
   const nMelhorias = sp => sp.mel.length + (sp.mat ? 1 : 0);
   const nEncantos = (kind, sp) => encTopo(kind, sp.enc).length; // regra da casa: todo encanto ocupa um único espaço
   function precoSup(kind, item, sp) {
@@ -2602,6 +2607,7 @@ window.T20_ARTE = {"raca":{"Humano":"data:image/webp;base64,UklGRnqJAABXRUJQVlA4
   const encTopo = (kind, lista) => (lista || []).filter(n => !lista.some(o => o !== n && encExpandido(kind, [o]).includes(n)));
   const encImplicitos = (kind, lista) => { const t = encTopo(kind, lista); return encExpandido(kind, lista).filter(n => !t.includes(n)); };
   function efeitoSup(kind, item, sp) {
+    if (kind === 'manopla') kind = 'arma';
     const e = { atk: 0, dano: 0, margem: 0, mult: 0, dobra: false, def: 0, defGlobal: 0, pen: 0, res: 0, desMax: 0, dados: [], notas: [] };
     if (supVazio(sp)) return e;
     sp.mel.forEach(n => { const m = SUP.melhorias.find(x => x.n === n); if (!m) return; const md = m.mod || {};
@@ -2658,7 +2664,7 @@ window.T20_ARTE = {"raca":{"Humano":"data:image/webp;base64,UklGRnqJAABXRUJQVlA4
   const custoBaseMagia = sp => [0, 1, 3, 6, 10, 15][sp?.c] || 0;
   function nomeItemInventario(it) {
     const item = ITENS.find(y => y.n === it.n);
-    const texto = [nomeSup(it.n, it, 'item') + (it.q > 1 ? ' ×' + it.q : '') + (it.ativo === false ? ' [guardado]' : '')];
+    const texto = [nomeSup(it.n, it, kindItem(item)) + (it.q > 1 ? ' ×' + it.q : '') + (it.ativo === false ? ' [guardado]' : '')];
     if (!item) return texto[0];
     texto.push('T$ ' + precoItem(item, it).toLocaleString('pt-BR'));
     if (it.mel?.includes('Harmonizado') && it.magia) {
@@ -2672,7 +2678,7 @@ window.T20_ARTE = {"raca":{"Humano":"data:image/webp;base64,UklGRnqJAABXRUJQVlA4
   }
   const efArmadura = () => efeitoSup('armadura', itemArmadura(), (S.equip.sup || {}).armadura);
   const efEscudo = () => efeitoSup('escudo', itemEscudo(), (S.equip.sup || {}).escudo);
-  const defArmas = () => S.equip.armas.reduce((t, n, i) => t + efeitoSup('arma', ARMAS.find(a => a.n === n), ((S.equip.sup || {}).armas || [])[i]).defGlobal, 0);
+  const defArmas = () => S.equip.armas.reduce((t, n, i) => t + efeitoSup('arma', ARMAS.find(a => a.n === n), ((S.equip.sup || {}).armas || [])[i]).defGlobal, 0) + ((m => m ? efeitoSup('manopla', m.x, m.it).defGlobal : 0)(manoplaAtiva()));
   const itemArmadura = () => ARMADURAS.find(a => a.n === S.equip.armadura);
   const itemEscudo = () => ARMADURAS.find(a => a.n === S.equip.escudo);
   // ajustes manuais da armadura/escudo (melhorias, materiais ou itens combinados com o mestre)
@@ -2760,7 +2766,22 @@ window.T20_ARTE = {"raca":{"Humano":"data:image/webp;base64,UklGRnqJAABXRUJQVlA4
     'Elmo pesado': e => { if (proficiencias().has('pesadas')) e.per = {}; return e; },
     'Condecoração militar': e => { e.pvTemp = 3 * patamarIdx(S.nivel); return e; },
     'Patuá': e => { if (S.divindade && !/sem divindade/.test(S.divindade)) { e.rd['dano/mundano'] = 2; e.resist.magia = 1; } return e; },
-    'Símbolo sagrado': e => (S.divindade && !/sem divindade/.test(S.divindade) ? e : EFX_VAZIO()),
+    // +1 em testes de resistência para o devoto do deus do símbolo (Livro Básico, p. 159)
+    'Símbolo sagrado': e => { if (!S.divindade || /sem divindade/.test(S.divindade)) return EFX_VAZIO(); ['Fortitude', 'Reflexos', 'Vontade'].forEach(k => { e.per[k] = Math.max(e.per[k] || 0, 1); }); return e; },
+    // itens mágicos cujo bônus fixo divide frase com outra coisa (magia que o item lança, cura, deslocamento…)
+    'Couraça do guardião celeste': e => { e.attr.CAR = Math.max(e.attr.CAR || 0, 1); return e; },
+    'Escudo da natureza viva': e => { e.per['Fortitude'] = Math.max(e.per['Fortitude'] || 0, 2); return e; },
+    'Escudo da ira vulcânica': e => { e.rd.fogo = Math.max(e.rd.fogo || 0, 10); return e; },
+    'Colar das bolas de fogo': e => { e.rd.fogo = Math.max(e.rd.fogo || 0, 10); return e; },
+    'Anel do escudo mental': e => { if (!e.imun.includes('magias de adivinhação')) e.imun.push('magias de adivinhação'); return e; },
+    'Cinturão do trobo': e => { e.carga = Math.max(e.carga || 0, 5); return e; },
+    // itens litúrgicos: o efeito fixo vale para o devoto do deus do item
+    'Alabarda da Coragem': e => { if (S.divindade === 'Lin-Wu') e.per['Iniciativa'] = Math.max(e.per['Iniciativa'] || 0, 5); return e; },
+    'Pira Póstera': e => { if (S.divindade === 'Thyatis') e.attr.SAB = Math.max(e.attr.SAB || 0, 1); return e; },
+    'Varinha da Generosidade': e => { if (S.divindade === 'Wynna') e.rd.dano = Math.max(e.rd.dano || 0, 5); return e; },
+    'Apito de caça': e => { e.per['Adestramento'] = Math.max(e.per['Adestramento'] || 0, 1); return e; },
+    'Anel eclesiástico': e => { if (!nivelClasse('Clérigo') && !nivelClasse('Frade')) return EFX_VAZIO(); e.per['Diplomacia'] = 1; e.per['Intimidação'] = 1; return e; },
+    'Rufo': e => { if (!S.equip.itens.some(it => norm(it.n) === 'traje da corte' && it.ativo !== false)) return EFX_VAZIO(); e.per['Diplomacia'] = 1; return e; },
     'Casaco longo': e => { e.per = {}; e.resist.frio = 5; return e; },
     // Ameaças de Arton (itens gerais, p. 396-398)
     'Algravia': e => { e.per = {}; B.SKILLS.filter(k => k.a === 'CAR').forEach(k => { e.per[k.n] = 1; }); return e; },
@@ -5458,19 +5479,19 @@ window.T20_ARTE = {"raca":{"Humano":"data:image/webp;base64,UklGRnqJAABXRUJQVlA4
   }
   const SUP_ABERTO = new Set();
   const precoNumero = v => +(String(v || '').replace(/[^0-9,]/g, '').replace(',', '.')) || 0;
-  const precoItem = (item, sp) => precoNumero(item && item.pr) + precoSup('item', item, sp);
+  const precoItem = (item, sp) => precoNumero(item && item.pr) + precoSup(kindItem(item), item, sp);
   function supEditor(kind, i, item) {
     const sp = supDe(kind, i);
     const k = kind + '|' + (i == null ? '' : i), cat = supCat(kind, item), pesada = item && item.cat === 'Armaduras Pesadas';
     const nm = nMelhorias(sp), ne = nEncantos(kind, sp), ef = efeitoSup(kind, item, sp), pr = precoSup(kind, item, sp);
-    const mels = SUP.melhorias.filter(m => m.n !== 'Material especial' && m.cat.includes(cat) && (on(m.src) || sp.mel.includes(m.n)));
+    const mels = SUP.melhorias.filter(m => m.n !== 'Material especial' && m.cat.includes(cat) && (on(m.src) || sp.mel.includes(m.n)) && !(kind === 'manopla' && m.n === 'Mira telescópica'));
     const melBox = m => {
       const tem = sp.mel.includes(m.n);
       const motivo = tem ? '' : nm >= 4 ? 'máximo de 4 melhorias' : m.so === 'pesada' && !pesada ? 'só armaduras pesadas' : m.exc && sp.mel.includes(m.exc) ? 'incompatível com ' + m.exc : m.pre && m.pre !== 'outra melhoria qualquer' && !sp.mel.includes(m.pre) ? 'exige ' + m.pre : m.pre === 'outra melhoria qualquer' && !nm ? 'exige outra melhoria' : m.n === 'Mira telescópica' && !/Distância/.test(item.cat || '') ? 'só armas de disparo' : '';
       return `<label class="opt ${tem ? 'on' : ''} ${motivo ? 'off' : ''}" title="${esc(m.d)}"><input type="checkbox" data-supmel="${k}|${esc(m.n)}" ${tem ? 'checked' : ''} ${motivo ? 'disabled' : ''}><span><b>${esc(m.n)}</b> <small>${esc(motivo || m.ef)}</small></span></label>`;
     };
-    const mats = SUP.materiais.filter(m => m.preco[supMatKey(kind, item)] != null && (on(m.src) || sp.mat === m.n) && !(m.n !== 'Prata' && ['Veste de teia de aranha', 'Presa de serpente'].includes((item || {}).n)) && !(m.n === 'Cristal de Sol' && kind === 'arma' && item && !/Corte|Perfura/.test(item.tipo)));
-    const encs = encLista(kind).filter(x => on(x.src) || sp.enc.includes(x.n));
+    const mats = SUP.materiais.filter(m => m.preco[supMatKey(kind, item)] != null && (on(m.src) || sp.mat === m.n) && !(m.n !== 'Prata' && ['Veste de teia de aranha', 'Presa de serpente'].includes((item || {}).n)) && !(m.n === 'Cristal de Sol' && (kind === 'arma' || kind === 'manopla') && item && !/Corte|Perfura/.test(item.tipo || '')));
+    const encs = encLista(kind).filter(x => (on(x.src) || sp.enc.includes(x.n)) && !(kind === 'manopla' && x.n === 'Arremesso'));
     const implic = encImplicitos(kind, sp.enc);
     const encBox = x => {
       const imp = implic.includes(x.n), tem = !imp && sp.enc.includes(x.n), pre = encPre(kind, x.n);
@@ -5487,7 +5508,7 @@ window.T20_ARTE = {"raca":{"Humano":"data:image/webp;base64,UklGRnqJAABXRUJQVlA4
         <div class="opts">${mels.map(melBox).join('')}</div>
         <h5>Material especial <small>conta como uma melhoria</small></h5>
         <select data-supmat="${k}"><option value="">— nenhum —</option>${mats.map(x => `<option ${sp.mat === x.n ? 'selected' : ''} ${!sp.mat && nm >= 4 ? 'disabled' : ''} value="${esc(x.n)}">${esc(x.n)} (${x.raro ? 'raro, não vendido' : '+T$ ' + x.preco[supMatKey(kind, item)].toLocaleString('pt-BR')})</option>`).join('')}</select>
-        ${mat ? `<p class="pequeno"><b>${esc(mat.n)}.</b> ${esc(kind === 'arma' ? mat.arma : mat.armadura)} <span class="muted">${esc(mat.lore)}</span></p>` : ''}
+        ${mat ? `<p class="pequeno"><b>${esc(mat.n)}.</b> ${esc(kind === 'arma' || kind === 'manopla' ? mat.arma : mat.armadura)} <span class="muted">${esc(mat.lore)}</span></p>` : ''}
         ${encs.length ? `<h5>Encantos <small>item mágico · ${ne}/3 · ¹ T$ 18.000 · ² T$ 36.000 · ³ T$ 72.000 · encantos avançados substituem o pré-requisito e ocupam o mesmo espaço · bônus de encantos não se acumulam</small></h5><div class="opts">${encs.map(encBox).join('')}</div>` : ''}
         ${kind === 'item' && sp.mel.includes('Harmonizado') ? `<label>Magia harmonizada<select data-supmagia="${k}"><option value="">— escolher magia —</option>${[...new Set([...todasMagias().map(x => x.sp.n), ...S.magiasManuais.map(x => x.n)])].map(n => `<option ${sp.magia === n ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>` : ''}
         ${!supVazio(sp) ? `<div class="sup-efeito"><b>Efeito na ficha:</b> ${[ef.atk ? `ataque ${sinal(ef.atk)}` : '', ef.dano ? `dano ${sinal(ef.dano)}` : '', ef.cd ? `CD de magia ${sinal(ef.cd)}` : '', sp.mel.includes('Harmonizado') ? `${esc(sp.magia || 'magia a escolher')} custa –1 PM` : '', ef.dados.length ? 'dano +' + ef.dados.join(' + ') : '', ef.margem ? `margem +${ef.margem}` : '', ef.dobra ? 'margem duplicada' : '', ef.mult ? `multiplicador +${ef.mult}` : '', ef.def ? `Defesa ${sinal(ef.def)}` : '', ef.defGlobal ? `Defesa ${sinal(ef.defGlobal)}` : '', ef.pen ? `penalidade ${ef.pen > 0 ? 'piora ' + ef.pen : 'reduz ' + (-ef.pen)}` : '', ef.res ? `resistências ${sinal(ef.res)}` : '', ef.desMax ? `aplica até ${ef.desMax} de Des na Defesa` : ''].filter(Boolean).join(' · ') || 'apenas efeitos descritivos'}${ef.notas.length ? `<ul>${ef.notas.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}</div>` : ''}
@@ -5503,7 +5524,7 @@ window.T20_ARTE = {"raca":{"Humano":"data:image/webp;base64,UklGRnqJAABXRUJQVlA4
   }
   function custoMelhorias() {
     const sp = S.equip.sup || {};
-    return S.equip.armas.reduce((t, n, i) => t + precoSup('arma', ARMAS.find(a => a.n === n), (sp.armas || [])[i]), 0) + (itemArmadura() ? precoSup('armadura', itemArmadura(), sp.armadura) : 0) + (itemEscudo() ? precoSup('escudo', itemEscudo(), sp.escudo) : 0) + S.equip.itens.reduce((t, it) => { const x = ITENS.find(y => y.n === it.n); return t + (x ? precoSup('item', x, it) : 0); }, 0);
+    return S.equip.armas.reduce((t, n, i) => t + precoSup('arma', ARMAS.find(a => a.n === n), (sp.armas || [])[i]), 0) + (itemArmadura() ? precoSup('armadura', itemArmadura(), sp.armadura) : 0) + (itemEscudo() ? precoSup('escudo', itemEscudo(), sp.escudo) : 0) + S.equip.itens.reduce((t, it) => { const x = ITENS.find(y => y.n === it.n); return t + (x ? precoSup(kindItem(x), x, it) : 0); }, 0);
   }
   // ---- painel de esotéricos: itens que canalizam magias, com o que fazem em cada magia conhecida
   const ELEM_CETRO = ['ácido', 'eletricidade', 'fogo', 'frio']; // Livro Básico, p. 159
@@ -5586,7 +5607,7 @@ window.T20_ARTE = {"raca":{"Humano":"data:image/webp;base64,UklGRnqJAABXRUJQVlA4
       ${painelEsotericos()}
       <div class="painel"><div class="faixa">Itens gerais e mágicos</div><div class="grade g2"><div><label>Itens gerais</label><div id="cItem"></div></div><div><label>Itens mágicos, poções, acessórios e artefatos</label><div id="cMag2"></div></div></div>
         ${S.equip.itens.some(it => !ehEsoterico(it)) || S.equip.magicos.some(n => !/Esotérico/.test((MAGICOS.find(y => y.n === n) || {}).tipo || '')) ? `<ul class="inv-lista">
-        ${S.equip.itens.map((it, i) => { if (ehEsoterico(it)) return ''; const x = ITENS.find(y => y.n === it.n) || MUNICOES.find(y => y.n === it.n) || { n: it.n, pr: '—', src: '' }; const cat = supCat('item', x), aprimoravel = ['esoterico', 'vestuario', 'ferramenta'].includes(cat); const nome = nomeSup(x.n, it, 'item'); return `<li class="inv-item-edit"><div class="inv-nm"><b>${x.src ? defLink('item', x.n, nome) : esc(nome)}</b><small>${esc(x.cat || 'item')}${x.esp ? ' · ' + esc(x.esp) + ' esp.' : ''}</small><label class="chk pequeno"><input type="checkbox" data-itemativo="${i}" ${it.ativo !== false ? 'checked' : ''}> em uso</label></div><input type="number" min="1" value="${it.q || 1}" data-q="${i}" aria-label="Quantidade"><span class="inv-pr">${x.pr === '—' ? '—' : `T$ ${precoItem(x, it).toLocaleString('pt-BR')}`}</span><button class="x" data-rmi="${i}" aria-label="Remover"><i class="ic i-x"></i></button>${fxLinha(fxPor('i|' + x.n))}${aprimoravel ? `<div style="grid-column:1/-1">${supEditor('item', i, x)}</div>` : ''}</li>`; }).join('')}
+        ${S.equip.itens.map((it, i) => { if (ehEsoterico(it)) return ''; const x = ITENS.find(y => y.n === it.n) || MUNICOES.find(y => y.n === it.n) || { n: it.n, pr: '—', src: '' }; const cat = supCat('item', x), aprimoravel = ['esoterico', 'vestuario', 'ferramenta', 'arma'].includes(cat); const nome = nomeSup(x.n, it, kindItem(x)); return `<li class="inv-item-edit"><div class="inv-nm"><b>${x.src ? defLink('item', x.n, nome) : esc(nome)}</b><small>${esc(x.cat || 'item')}${x.esp ? ' · ' + esc(x.esp) + ' esp.' : ''}</small><label class="chk pequeno"><input type="checkbox" data-itemativo="${i}" ${it.ativo !== false ? 'checked' : ''}> em uso</label></div><input type="number" min="1" value="${it.q || 1}" data-q="${i}" aria-label="Quantidade"><span class="inv-pr">${x.pr === '—' ? '—' : `T$ ${precoItem(x, it).toLocaleString('pt-BR')}`}</span><button class="x" data-rmi="${i}" aria-label="Remover"><i class="ic i-x"></i></button>${fxLinha(fxPor('i|' + x.n))}${aprimoravel ? `<div style="grid-column:1/-1">${supEditor(kindItem(x), i, x)}</div>` : ''}</li>`; }).join('')}
         ${S.equip.magicos.map((n, i) => { const x = MAGICOS.find(y => y.n === n) || { n, d: '' }; if (/Esotérico/.test(x.tipo || '')) return ''; return `<li class="inv-mag"><div class="inv-nm"><b>${x.src ? defLink('magico', x.n) : esc(x.n)}</b><small>${esc(x.tipo || 'mágico')}${x.god ? ' · ' + esc(x.god) : ''}</small>${x.god && S.divindade !== x.god ? `<small class="aviso-txt">Efeitos plenos apenas para devotos de ${esc(x.god)}.</small>` : ''}</div><span class="inv-q">mágico</span><span class="inv-pr">${esc(x.pr || '—')}</span><button class="x" data-rmg="${i}" aria-label="Remover">${ICO_X}</button>${fxLinha(fxPor('m|' + n))}</li>`; }).join('')}
         </ul>` : '<p class="muted pequeno" style="margin-top:.6rem">Nenhum item ainda.</p>'}</div>
       ${painelEfeitos()}
@@ -6072,7 +6093,8 @@ window.T20_ARTE = {"raca":{"Humano":"data:image/webp;base64,UklGRnqJAABXRUJQVlA4
     const ctx = { n: S.nivel, at, w, a };
     const efs = habs.map(h => efHab(h, ctx));
     const pAtk = a.pericia && B.SKILLS.find(k => k.n === a.pericia) ? pericia(a.pericia).total : 0;
-    const iw = S.equip.armas.indexOf(a.arma), ef = efeitoSup('arma', w, iw >= 0 ? ((S.equip.sup || {}).armas || [])[iw] : null);
+    const iw = S.equip.armas.indexOf(a.arma), mnp = (a.pericia || 'Luta') === 'Luta' ? (a.natural ? manoplaAtiva(true) : !w.n || /desarmad/i.test(w.n) ? manoplaAtiva() : null) : null;
+    const ef = mnp ? efeitoSup('manopla', mnp.x, mnp.it) : efeitoSup('arma', w, iw >= 0 ? ((S.equip.sup || {}).armas || [])[iw] : null);
     const troca = efs.find(e => e.attrDano);
     const attrDano = troca && a.attrDano ? troca.attrDano : a.attrDano;
     const pAtkTroca = troca && a.attrDano && a.pericia ? at[troca.attrDano] - at[(B.SKILLS.find(k => k.n === a.pericia) || {}).a || troca.attrDano] : 0;
@@ -6117,6 +6139,7 @@ window.T20_ARTE = {"raca":{"Humano":"data:image/webp;base64,UklGRnqJAABXRUJQVlA4
     const pmT = efs.reduce((t, e) => t + e.pm, 0);
     const detalhe = [];
     if (passos) detalhe.push(`${base0} → ${base} (${passos > 0 ? '+' : '–'}${Math.abs(passos)} passo${Math.abs(passos) > 1 ? 's' : ''}${pTam ? ', tamanho ' + tamanho().n : ''})`);
+    if (mnp) detalhe.push(nomeSup(mnp.it.n, mnp.it, 'manopla') + (a.natural ? ': aplicada à arma natural' : ': dano desarmado letal') + (supVazio(mnp.it) ? '' : '; melhorias e encantos da manopla somados') + (ef.notas.length ? ' · ' + ef.notas.join(' · ') : ''));
     if (soma.tipos.length) detalhe.push('inclui ' + soma.tipos.join(', '));
     if (destr) detalhe.push(`Destruidor: rerrola 1 e 2 nos dados da arma (média do d${faceArma} sobe de ${String((faceArma + 1) / 2).replace('.', ',')} para ${String(Math.round(medDado(faceArma) * 100) / 100).replace('.', ',')})`);
     const golpes = seq.length;

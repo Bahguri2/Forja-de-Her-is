@@ -42,6 +42,7 @@ Builder de fichas de personagem para **Tormenta20**, feito por fã. Roda no nave
 
 `forja-de-herois.html` é a versão em arquivo único, para abrir sem internet.
 - Bônus raciais que dividem frase com uma parte condicional (como +2 em Fortitude do Rato das Ruas) passam a contar na ficha.
+- Manopla e Garra feroz aceitam melhorias e encantos de arma, somados aos ataques desarmados; mais itens com bônus fixo passam a contar na ficha.
 
 ## Sobre o conteúdo
 Esta é a versão pública. As regras aparecem como **resumos curtos**, com a página do livro de onde vêm, para quem já tem os livros consultar o texto completo. Números, nomes e pré-requisitos seguem os livros, e os cálculos são os mesmos.
