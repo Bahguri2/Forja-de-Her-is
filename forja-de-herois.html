@@ -1494,13 +1494,13 @@ li.apr-poder { border-left: 2px solid var(--esc, var(--rubro)); padding-left: .4
 @keyframes aparece { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 @keyframes desdobra { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 @keyframes realce { 0% { color: var(--rubro); transform: scale(1.12); } 100% { transform: none; } }
-#conteudo.troca > * { animation: aparece .42s cubic-bezier(.2, .7, .2, 1) both; }
+#conteudo.troca > * { animation: aparece .42s cubic-bezier(.2, .7, .2, 1) backwards; }
 #conteudo.troca > *:nth-child(2) { animation-delay: .05s; }
 #conteudo.troca > *:nth-child(3) { animation-delay: .1s; }
 #conteudo.troca > *:nth-child(4) { animation-delay: .15s; }
 #conteudo.troca > *:nth-child(5) { animation-delay: .2s; }
 #conteudo.troca > *:nth-child(n+6) { animation-delay: .24s; }
-#conteudo.troca .titulo-gigante { animation: aparece .5s cubic-bezier(.2, .7, .2, 1) both; }
+#conteudo.troca .titulo-gigante { animation: aparece .5s cubic-bezier(.2, .7, .2, 1) backwards; }
 details[open] > :not(summary) { animation: desdobra .24s ease-out; }
 #resumoTopo dd { display: inline-block; transform-origin: left center; }
 #resumoTopo dd.muda { animation: realce .7s ease-out; }
@@ -1581,6 +1581,8 @@ details[open] > :not(summary) { animation: desdobra .24s ease-out; }
 .resumo-tag:hover, .resumo-tag:focus-visible { border-color: var(--rubro); outline: none; }
 .resumo-nota { display: block; margin: .35em 0 .2em; padding: .4em .6em; border-left: 2px solid var(--rubro); font-size: .85em; font-style: italic; opacity: .9; text-transform: none; letter-spacing: 0; font-weight: 400; }
 @media print { .resumo-tag { border: 0; padding: 0; } .resumo-nota { display: none; } }
+/* lista de busca aberta fica acima dos blocos seguintes (cada bloco animado é uma camada própria) */
+.combo-acima { position: relative; z-index: 60 !important; }
 
 </style>
 </head>
@@ -2878,6 +2880,45 @@ window.T20_ARTE = {"raca":{"Humano":"data:image/webp;base64,UklGRnqJAABXRUJQVlA4
     'D:Amazona': { cond: 'semPesada' }, 'D:Pacificador': { f: () => ({ atk: 1, dano: 1 }), cond: 'com ataques não letais' },
     'D:Forjador Litúrgico': { f: () => ({ per: { 'Ofício': 2 } }), nota: '+2 de dano só com armas que você fabricou' },
   };
+  // nível de classe em que o personagem tem uma habilidade (0 se não tem): tabela da variante, do Livro Básico ou do suplemento
+  const nivelHab = nome => (habClasseInfo(nome) || {}).niv || 0;
+  function habClasseInfo(nome) {
+    const alvo = norm(nome);
+    for (const { c, niv } of classesPersonagem()) {
+      const tv = c.n === S.classe ? variante() : null, tb = tv || (T.classes[c.n] ? { levels: T.classes[c.n].table } : TABELAS[c.table]);
+      if (!tb || !tb.levels) continue;
+      for (let i = 1; i <= niv; i++) if (String(tb.levels[i] || '').split(/,\s*(?![^()]*\))/).some(x => norm(x.replace(/\s*[+(].*$/, '').replace(/\s+\d+$/, '').trim()) === alvo)) return { niv, cls: c.n };
+    }
+    return null;
+  }
+  // habilidades de classe com efeito fixo na ficha (Livro Básico e suplementos)
+  const HAB_CLASSE_FX = [
+    { n: 'Instinto selvagem', f: n => { const b = 1 + Math.floor((n - 3) / 6); return { dano: b, per: { 'Percepção': b, Reflexos: b } }; } },
+    { n: 'Redução de dano', so: 'Bárbaro', f: n => ({ rd: { dano: Math.min(10, 2 + 2 * Math.floor((n - 5) / 3)) } }) },
+    { n: 'Esquiva sagaz', semPesada: true, f: n => { const b = 1 + Math.floor((n - 3) / 4); return { def: b, per: { Reflexos: b } }; } },
+    { n: 'Rastreador', f: () => ({ per: { 'Sobrevivência': 2 } }) },
+    { n: 'Casca grossa', f: (n, at, pes) => ({ def: (pes ? 0 : Math.min(at.CON, S.nivel)) + Math.floor((n - 3) / 4) }), nota: (n, at, pes) => pes ? 'Constituição não soma com armadura pesada' : '' },
+    { n: 'Abençoado', so: 'Paladino', f: (n, at) => ({ pm: at.CAR }) },
+    { n: 'Sexto sentido', semPesada: true, f: (n, at) => ({ def: Math.min(at.SAB, S.nivel) }) },
+    { n: 'Tradição oral', f: n => ({ per: { 'Misticismo': n >= 13 ? 6 : n >= 9 ? 4 : 2 } }) },
+    { n: 'Olhar assustador', f: n => { const b = 1 + Math.floor((n - 3) / 6); return { per: { 'Intimidação': b, 'Intuição': b } }; } },
+    { n: 'Tanga de peles', f: (n, at) => ({ def: (itemArmadura() ? 0 : at.CON) + (n >= 3 ? 1 + Math.floor((n - 3) / 4) : 0) }), nota: () => itemArmadura() ? 'Constituição só soma sem armadura' : '' },
+    { n: 'Discrição divina', f: n => { const b = 1 + Math.floor((n - 3) / 6); return { per: { Furtividade: b, Fortitude: b, Reflexos: b, Vontade: b } }; } },
+    { n: 'Mais alto e mais rápido', f: () => ({ desl: 3 }) },
+    { n: 'Corpo ideal', f: () => ({ rd: { dano: 10 }, imun: ['cansaço', 'condições de metabolismo', 'veneno'] }) }
+  ];
+  function ganhosClasse(at, pes) {
+    const out = [];
+    HAB_CLASSE_FX.forEach(h => {
+      const hi = habClasseInfo(h.n); if (!hi) return; const n = hi.niv;
+      if (h.so && hi.cls !== h.so) return;
+      const ef = Object.assign(EFX_VAZIO(), JSON.parse(JSON.stringify(h.f(n, at, pes))));
+      if (efxVazio(ef)) return;
+      const nota = [h.semPesada ? 'só sem armadura pesada' : '', h.nota ? h.nota(n, at, pes) : ''].filter(Boolean).join(' · ');
+      out.push({ n: h.n, cat: 'Classe · ' + hi.cls, ef, padrao: !(h.semPesada && pes), nota });
+    });
+    return out;
+  }
   function ganhosAuto() {
     const out = [], r = raca(), at = atributosSemEfeitos();
     const pesada = () => { const a = itemArmadura(); return !!a && a.cat === 'Armaduras Pesadas'; };
@@ -2892,6 +2933,7 @@ window.T20_ARTE = {"raca":{"Humano":"data:image/webp;base64,UklGRnqJAABXRUJQVlA4
     if (r) habsRaca(r).forEach(h => reg('R:' + r.n + '|' + h.n, h.n, 'Raça · ' + r.n, partirOracoes(h.d), true));
     const o = ORIGENS.find(x => x.n === S.origem); if (o && !o.core) reg('O:' + o.n, o.n, 'Origem', o.ben);
     const d = S.distincao && L.distinctions.find(x => x.n === S.distincao);
+    ganhosClasse(at, pesada()).forEach(g => out.push(g));
     if (d && d.marca) { const mk = String(d.marca), i = mk.indexOf(':'); reg('D:' + d.n, (i > 0 && i < 60 ? mk.slice(0, i) : 'Marca') + ' (' + d.n + ')', 'Distinção', i > 0 && i < 60 ? mk.slice(i + 1) : mk); }
     return out;
   }
@@ -2947,7 +2989,7 @@ window.T20_ARTE = {"raca":{"Humano":"data:image/webp;base64,UklGRnqJAABXRUJQVlA4
   const paresRd = o => Object.entries(o || {}).map(([k, v]) => `${k} ${v}`).join(', ');
   let _efxCache = null, _efxKey = '', _efxCalc = false;
   function efTotais() {
-    const key = JSON.stringify([S.equip.itens, S.equip.magicos, S.equip.efx, S.equip.defMag, S.equip.armadura, S.equip.escudo, S.equip.sup, S.culinaria.prato, S.opc.culinaria, S.efeitos, S.efeitosHab, S.parceiros, S.nivel, S.classe, S.multiNiveis, S.divindade, S.raca, S.duende, S.magias, S.origem, S.distincao, S.base, S.racaOpc, S.racaLivre, S.racaAberta]);
+    const key = JSON.stringify([S.equip.itens, S.equip.magicos, S.equip.efx, S.equip.defMag, S.equip.armadura, S.equip.escudo, S.equip.sup, S.culinaria.prato, S.opc.culinaria, S.efeitos, S.efeitosHab, S.parceiros, S.nivel, S.classe, S.multiNiveis, S.divindade, S.raca, S.duende, S.magias, S.origem, S.distincao, S.base, S.racaOpc, S.racaLivre, S.racaAberta, S.variante, S.slots, S.ajustes]);
     if (key === _efxKey && _efxCache) return _efxCache;
     if (_efxCalc) return Object.assign(EFX_VAZIO(), { fontes: [] });
     _efxCalc = true; try {
@@ -4045,7 +4087,8 @@ window.T20_ARTE = {"raca":{"Humano":"data:image/webp;base64,UklGRnqJAABXRUJQVlA4
     el.classList.add('combo');
     el.innerHTML = `<input type="text" autocomplete="off" placeholder="${esc(opts.placeholder || 'Digite para buscar…')}" value="${esc(opts.valor || '')}"><div class="lista" hidden><div class="lista-topo"><span class="lista-n"></span><button type="button" class="lista-fechar" title="Fechar sem escolher (Esc)"><i class="ic i-x"></i> Fechar</button></div><div class="lista-corpo"><div class="ops"></div><div class="det" hidden></div></div></div>`;
     const inp = el.querySelector('input'), lst = el.querySelector('.lista'), ops = lst.querySelector('.ops'), det = lst.querySelector('.det');
-    const fechar = () => { lst.hidden = true; foco = -1; };
+    const elevar = on => { for (let a = el; a && a.id !== 'conteudo' && a !== document.body; a = a.parentElement) a.classList.toggle('combo-acima', on); };
+    const fechar = () => { lst.hidden = true; foco = -1; elevar(false); };
     lst.querySelector('.lista-fechar').addEventListener('mousedown', e => e.preventDefault());
     lst.querySelector('.lista-fechar').addEventListener('click', () => { fechar(); inp.blur(); });
     lst.querySelector('.lista-topo').addEventListener('mousedown', e => e.preventDefault());
@@ -4063,10 +4106,10 @@ window.T20_ARTE = {"raca":{"Humano":"data:image/webp;base64,UklGRnqJAABXRUJQVlA4
       ops.innerHTML = atuais.length ? atuais.map((i, ix) => `<div class="op ${i.bloq ? 'bloq' : ''} ${ix === foco ? 'foco' : ''}" data-i="${ix}">${i.bloq ? `<span class="marca-bloq">${S.livre ? '<i class="ic i-av"></i>' : '<i class="ic i-no"></i>'}</span>` : ''}${i.html}</div>`).join('') : '<div class="vazio">Nada encontrado.</div>';
       lst.querySelector('.lista-n').textContent = atuais.length ? `${atuais.length}${atuais.length >= 150 ? '+' : ''} opç${atuais.length > 1 ? 'ões' : 'ão'} · passe o mouse para ver detalhes` : '';
       document.querySelectorAll('.combo .lista:not([hidden])').forEach(o => { if (o !== lst) o.hidden = true; });
-      lst.hidden = false;
+      lst.hidden = false; elevar(true);
       mostraDet(foco >= 0 ? foco : 0);
     };
-    const escolher = ix => { const it = atuais[ix]; if (!it || (it.bloq && !S.livre)) return; lst.hidden = true; opts.aoEscolher(it.valor !== undefined ? it.valor : it.n); };
+    const escolher = ix => { const it = atuais[ix]; if (!it || (it.bloq && !S.livre)) return; fechar(); opts.aoEscolher(it.valor !== undefined ? it.valor : it.n); };
     inp.addEventListener('focus', () => { foco = -1; abrir(); });
     inp.addEventListener('input', () => { foco = -1; abrir(); });
     inp.addEventListener('keydown', e => {
@@ -4078,7 +4121,7 @@ window.T20_ARTE = {"raca":{"Humano":"data:image/webp;base64,UklGRnqJAABXRUJQVlA4
     ops.addEventListener('mouseover', e => { const op = e.target.closest('.op'); if (op) mostraDet(+op.dataset.i); });
     ops.addEventListener('mousedown', e => { const op = e.target.closest('.op'); if (op) { e.preventDefault(); escolher(+op.dataset.i); } });
     det.addEventListener('mousedown', e => { if (!e.target.closest('[data-def]')) e.preventDefault(); });
-    inp.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== inp) lst.hidden = true; }, 150));
+    inp.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== inp) fechar(); }, 150));
     if (!combo.global) { // fecha qualquer lista aberta ao tocar fora dela ou ao apertar Esc
       combo.global = true;
       document.addEventListener('pointerdown', e => { document.querySelectorAll('.combo .lista:not([hidden])').forEach(l => { if (!l.parentElement.contains(e.target)) l.hidden = true; }); });
@@ -5786,7 +5829,7 @@ window.T20_ARTE = {"raca":{"Humano":"data:image/webp;base64,UklGRnqJAABXRUJQVlA4
   const HAB_AUTO = {
     'fúria': { cls: 'Bárbaro', max: n => Math.floor(n / 5), f: (x, c) => { let b = 2 + x; if (c.n >= 20) b *= 2; return { atk: b, dano: b, pm: 2 + x, nota: 'corpo a corpo' + (c.n >= 20 ? ' · Fúria titânica (dobrado)' : '') }; } },
     'fúria divina': { f: () => ({ atk: 2, dano: 2, pm: 2, nota: 'corpo a corpo' }) },
-    'instinto selvagem': { cls: 'Bárbaro', f: (x, c) => ({ dano: c.n >= 3 ? 1 + Math.floor((c.n - 3) / 6) : 0 }) },
+    'instinto selvagem': { cls: 'Bárbaro', f: () => ({ dano: 0, nota: 'o +dano já entra pela ficha (Efeitos)' }) },
     'marca da presa': { cls: 'Caçador', max: n => [5, 9, 13, 17].filter(l => n >= l).length, f: x => ({ dano: '1d4 1d8 1d12 2d8 2d10'.split(' ')[x], pm: 1 + x, nota: 'contra a criatura marcada' }) },
     'duelo': { cls: 'Cavaleiro', max: n => Math.floor(n / 5), f: x => ({ atk: 2 + x, dano: 2 + x, pm: 2 + x, nota: 'contra o oponente escolhido' }) },
     'ataque especial': { cls: 'Guerreiro', max: n => Math.floor(n / 4), modos: ['dano', 'ataque', 'dividir'], f: (x, c, h) => { const b = 4 * (1 + x), m = h.modo || 'dano'; return { atk: m === 'ataque' ? b : m === 'dividir' ? b / 2 : 0, dano: m === 'dano' ? b : m === 'dividir' ? b / 2 : 0, pm: 1 + x }; } },

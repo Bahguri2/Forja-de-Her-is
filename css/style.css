@@ -1485,13 +1485,13 @@ li.apr-poder { border-left: 2px solid var(--esc, var(--rubro)); padding-left: .4
 @keyframes aparece { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 @keyframes desdobra { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 @keyframes realce { 0% { color: var(--rubro); transform: scale(1.12); } 100% { transform: none; } }
-#conteudo.troca > * { animation: aparece .42s cubic-bezier(.2, .7, .2, 1) both; }
+#conteudo.troca > * { animation: aparece .42s cubic-bezier(.2, .7, .2, 1) backwards; }
 #conteudo.troca > *:nth-child(2) { animation-delay: .05s; }
 #conteudo.troca > *:nth-child(3) { animation-delay: .1s; }
 #conteudo.troca > *:nth-child(4) { animation-delay: .15s; }
 #conteudo.troca > *:nth-child(5) { animation-delay: .2s; }
 #conteudo.troca > *:nth-child(n+6) { animation-delay: .24s; }
-#conteudo.troca .titulo-gigante { animation: aparece .5s cubic-bezier(.2, .7, .2, 1) both; }
+#conteudo.troca .titulo-gigante { animation: aparece .5s cubic-bezier(.2, .7, .2, 1) backwards; }
 details[open] > :not(summary) { animation: desdobra .24s ease-out; }
 #resumoTopo dd { display: inline-block; transform-origin: left center; }
 #resumoTopo dd.muda { animation: realce .7s ease-out; }
@@ -1572,3 +1572,5 @@ details[open] > :not(summary) { animation: desdobra .24s ease-out; }
 .resumo-tag:hover, .resumo-tag:focus-visible { border-color: var(--rubro); outline: none; }
 .resumo-nota { display: block; margin: .35em 0 .2em; padding: .4em .6em; border-left: 2px solid var(--rubro); font-size: .85em; font-style: italic; opacity: .9; text-transform: none; letter-spacing: 0; font-weight: 400; }
 @media print { .resumo-tag { border: 0; padding: 0; } .resumo-nota { display: none; } }
+/* lista de busca aberta fica acima dos blocos seguintes (cada bloco animado é uma camada própria) */
+.combo-acima { position: relative; z-index: 60 !important; }
